@@ -612,12 +612,13 @@ import {
             </h2>
             <p class="mt-4 text-sm leading-7 text-[#44403C]">
               Secara makro, tidak ada satu negara yang sempurna di semua dimensi: <strong>Jepang MEXT</strong>
-              menawarkan keberlanjutan finansial paling aman (defisit rutin Rp 0/thn &amp; bebas ikatan dinas);
-              <strong>Singapura</strong> memimpin kecocokan ISE berbahasa Inggris tetapi menuntut beasiswa penuh,
-              kesadaran bond <strong>6 tahun</strong> pada NUS S&amp;T (perlu konfirmasi tertulis overlap 3 thn MOE TG),
-              dan kesiapan menghadapi EP S$6.000 (2027) tanpa jaminan kerja; <strong>Taiwan</strong> unggul dalam
-              izin kerja terbuka 1+1 tahun tetapi bersifat bersyarat; sedangkan <strong>Jerman</strong> paling kuat
-              untuk imigrasi jangka panjang tetapi gagal kendala finansial S1 bagi lulusan SMA Indonesia.
+              menawarkan keberlanjutan biaya rutin paling aman (defisit rutin Rp 0/thn &amp; bebas ikatan dinas;
+              butuh dana awal satu kali ±Rp 10,2 jt; siklus realistis FY2029);
+              <strong>Singapura</strong> memimpin kecocokan ISE berbahasa Inggris (IUS/AUS/S&amp;T), tetapi menuntut
+              dana awal ±Rp 36,1–43,9 jt (laptop ≠ relokasi), kesadaran bond <strong>6 tahun</strong> pada NUS S&amp;T,
+              dan kesiapan menghadapi EP S$6.000 (2027) tanpa jaminan kerja; <strong>Taiwan</strong> memperluas hak kerja
+              terbuka 1+1 tahun lewat amandemen 2026 (tetapi IIM NCKU didominasi Mandarin &amp; tetap bersyarat); sedangkan
+              <strong>Jerman</strong> paling kuat untuk imigrasi jangka panjang tetapi gagal kendala finansial S1 bagi lulusan SMA Indonesia.
             </p>
             <div class="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#1E3A5F]/30 bg-[#EBF0F5] p-6">
               <div>

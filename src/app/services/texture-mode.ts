@@ -117,12 +117,14 @@ export class TextureModeService {
 
   constructor() {
     if (this.isBrowser) {
-      const savedMode = localStorage.getItem(MODE_KEY) as TextureMode | null;
-      if (
-        savedMode === 'auto' ||
-        TEXTURE_CATALOG.some((t) => t.id === savedMode)
-      ) {
-        this.mode.set(savedMode);
+      const savedMode = localStorage.getItem(MODE_KEY);
+      if (savedMode === 'auto') {
+        this.mode.set('auto');
+      } else {
+        const matched = TEXTURE_CATALOG.find((t) => t.id === savedMode);
+        if (matched) {
+          this.mode.set(matched.id);
+        }
       }
 
       const savedIntensity = localStorage.getItem(INTENSITY_KEY) as TextureIntensity | null;

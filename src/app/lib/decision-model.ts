@@ -27,6 +27,12 @@ export type FinancialSustainabilityTier =
   | 'Conditional'
   | 'Not Financially Viable';
 
+export type AdmissionCompetitiveness =
+  | 'Sangat Tinggi'
+  | 'Tinggi'
+  | 'Menengah-Tinggi'
+  | 'Rendah';
+
 export interface WeightVector {
   scholarshipFeasibility: number;
   financialSustainability: number;
@@ -74,6 +80,8 @@ export interface ProgramEvaluationInput {
   employmentGuaranteed: boolean;
   requiresWrittenConfirmation: boolean;
   hasReturnHomeConflict: boolean;
+  admissionCompetitiveness: AdmissionCompetitiveness;
+  admissionProbabilityNote: string;
   confidence: 'Tinggi' | 'Sedang' | 'Rendah-Sedang';
   duration: ProgramDurationSpec;
   scores: WeightVector;
@@ -95,7 +103,10 @@ export interface ProgramEvaluationInput {
   scholarshipStipendAnnualLocal: number;
   scholarshipHousingAnnualLocal: number;
   scholarshipHousingIsInKind: boolean;
-  scholarshipOneTimeSettlementGrantLocal: number; // guaranteed cash/ticket at start ONLY
+  /** Guaranteed arrival ticket / settling-in cash ONLY. NEVER put computer allowance here. */
+  scholarshipRelocationGrantLocal: number;
+  /** One-time laptop/computer allowance — tracked separately, NEVER offsets relocation or living costs. */
+  scholarshipComputerAllowanceLocal: number;
   conditionalTravelNote: string;
   // Explicit partial-funding scenario (NO arbitrary % multipliers!)
   partialTuitionCoveredAnnualLocal: number;
@@ -112,13 +123,37 @@ export interface ProgramEvaluationInput {
   mainDownside: string;
 }
 
+export interface YearlyFinancialRow {
+  yearNumber: number;
+  yearWeight: number; // 1 for full year, 0.5 for single semester (e.g. BME Year 4 Sem 7)
+  label: string;
+  phase: 'preparatory' | 'degree';
+  tuitionLocal: number;
+  livingAndHousingLocal: number;
+  insuranceVisaMiscLocal: number;
+  grossLocal: number;
+  coveredTuitionLocal: number;
+  coveredStipendLocal: number;
+  coveredHousingLocal: number;
+  coveredTotalLocal: number;
+  recurringGapBeforeAdditionalIdr: number;
+  approvedAdditionalAppliedIdr: number;
+  netRecurringGapIdr: number;
+  initialSettlementGapIdr: number;
+  approvedOneTimeAppliedIdr: number;
+  netInitialSettlementGapIdr: number;
+  totalOutOfPocketYearIdr: number;
+}
+
 export interface FinancialBreakdown {
   // Duration metadata
   totalYears: number;
   preparatoryYears: number;
   tuitionPayingYears: number;
   scholarshipCoverageYears: number;
-  // Recurring annual figures (IDR)
+  // Year-by-year schedule (source of truth for cumulative totals)
+  yearlySchedule: YearlyFinancialRow[];
+  // Standard full degree-year recurring figures (IDR)
   grossAnnualIdr: number;
   tuitionIdr: number;
   livingIdr: number;
@@ -129,28 +164,38 @@ export interface FinancialBreakdown {
   coveredStipendAnnualIdr: number;
   coveredHousingAnnualIdr: number;
   coveredAnnualIdr: number;
-  annualGapIdr: number; // Recurring operational gap BEFORE additional funding & BEFORE emergency reserve
-  netAnnualGapAfterApprovedIdr: number; // Recurring gap AFTER explicit user-approved additional funding (excl. emergency reserve)
-  // One-time settlement figures (IDR)
+  annualGapIdr: number; // Degree-year recurring operational gap BEFORE dedicated additional funding & BEFORE emergency reserve
+  maxAnnualRecurringGapIdr: number; // Worst single-year recurring gap AFTER dedicated additional funding
+  netAnnualGapAfterApprovedIdr: number; // Degree-year recurring gap AFTER dedicated additional funding (excl. emergency reserve)
+  // One-time settlement & separate hardware allowance (IDR)
   initialSettlementGrossIdr: number;
-  initialSettlementGrantIdr: number;
-  initialSettlementGapIdr: number;
-  // Cumulative exposure using ACTUAL programme duration
+  initialSettlementRelocationGrantIdr: number;
+  initialSettlementGapIdr: number; // One-time gap BEFORE dedicated one-time funding (laptop allowance excluded!)
+  netInitialSettlementGapIdr: number; // One-time gap AFTER dedicated one-time funding
+  computerAllowanceIdr: number; // Strictly separate hardware allowance — NEVER offsets settlement/living
+  // Dedicated additional funding inputs echoed for transparency
+  approvedAdditionalAnnualIdr: number;
+  approvedAdditionalOneTimeIdr: number;
+  approvedAdditionalYears: number;
+  // Cumulative exposure summed directly from yearlySchedule
   cumulativeGrossIdr: number;
   cumulativeRecurringGapIdr: number;
-  cumulativeTotalGapIdr: number; // cumulative recurring + one-time settlement gap
-  // Emergency reserve exposure (SEPARATE risk buffer — never treated as income)
+  cumulativeNetRecurringGapAfterApprovedIdr: number;
+  cumulativeTotalGapIdr: number; // cumulative recurring gap (before additional) + one-time settlement gap (before one-time)
+  cumulativeNetTotalGapIdr: number; // cumulative net recurring + net one-time settlement gap
+  // Emergency reserve exposure (RISK BUFFER ONLY — NEVER treated as funding or eligibility!)
   emergencyReserveAnnualIdr: number;
   emergencyReserveExposureAnnualIdr: number;
   emergencyReserveExceededByIdr: number;
-  // Classification & checks
+  withinEmergencyReserveReferenceOnly: boolean;
+  // Classification & strict eligibility checks
   passesStrictZeroDeficit: boolean;
-  passesEmergencyCap: boolean;
+  passesFundedZeroDeficit: boolean;
   statusTier: FinancialSustainabilityTier;
   statusLabel:
     | 'Berkelanjutan'
     | 'Berkelanjutan (Dana Tambahan)'
-    | 'Bersyarat (Defisit / Buffer)'
+    | 'Bersyarat (Defisit / Menunggu Dana)'
     | 'Tidak Layak Finansial';
   fundingAssumptionNote: string;
 }
@@ -177,9 +222,11 @@ export interface FxStressPoint {
   shockPct: 0 | 5 | 10 | 15;
   annualGapIdr: number;
   initialSettlementGapIdr: number;
+  netInitialSettlementGapIdr: number;
   cumulativeTotalGapIdr: number;
+  cumulativeNetTotalGapIdr: number;
   statusTier: FinancialSustainabilityTier;
-  passesEmergencyCap: boolean;
+  passesFundedZeroDeficit: boolean;
 }
 
 export interface SensitivityPresetSummary {
@@ -206,11 +253,20 @@ export interface SensitivityPresetSummary {
 export const EMERGENCY_RESERVE_ANNUAL_IDR = 20_000_000;
 
 export const FX_REFERENCE_METADATA = {
-  referenceDate: '20 Desember 2026',
+  referenceDate: '21 Desember 2026',
   sourceNote:
-    'Kurs referensi indikatif perencanaan (bukan jaminan nilai tukar masa depan 2028–2034). Wajib diverifikasi ulang saat penandatanganan tawaran akhir.',
+    'Kurs referensi indikatif perencanaan (rentang tengah Bank Indonesia / XE / pasar valas per Desember 2026 — bukan jaminan nilai tukar masa depan 2028–2034). Wajib diverifikasi ulang saat penandatanganan tawaran akhir.',
   disclaimer:
     'Uji stres +5%, +10%, dan +15% memodelkan pelemahan Rupiah terhadap mata uang lokal tanpa mengasumsikan kompensasi inflasi beasiswa.',
+};
+
+export const MODEL_METHODOLOGY_DISCLOSURE = {
+  weightedScoreNote:
+    'Skor berbobot (0–10) adalah indeks daya tarik strategis berbasis rubrik subjektif yang terdokumentasi — BUKAN probabilitas diterima kuliah maupun probabilitas lolos beasiswa.',
+  admissionProbabilityNote:
+    'Probabilitas penerimaan tidak dapat dihitung secara andal tanpa data resmi jumlah pelamar, kuota per negara, dan tingkat penerimaan aktual.',
+  emergencyReserveRule:
+    'Cadangan darurat keluarga (Rp 20.000.000/thn) HANYA berupa penyangga risiko tak terduga. Dana ini tidak pernah dihitung sebagai pendapatan rutin, tidak menutup celah tahunan maupun biaya kedatangan awal, dan tidak pernah membuat program layak secara finansial.',
 };
 
 export const WEIGHT_PRESETS: Record<
@@ -311,10 +367,10 @@ export const SCORING_RUBRICS: Record<CriterionKey, ScoringRubricBand[]> = {
   ],
   financialSustainability: [
     { range: '1–2', definition: 'Defisit berulang >Rp 100 jt/thn atau wajib deposit besar tanpa beasiswa.' },
-    { range: '3–4', definition: 'Defisit berulang Rp 40–100 jt/thn; tidak dapat ditopang cadangan keluarga.' },
-    { range: '5–6', definition: 'Ada celah berulang Rp 20–40 jt/thn; memerlukan dana tambahan terdokumentasi.' },
-    { range: '7–8', definition: 'Celah kecil ≤Rp 20 jt/thn (bersyarat buffer) atau bergantung tipe asrama.' },
-    { range: '9–10', definition: 'Seluruh biaya rutin & kedatangan tertutup beasiswa terjamin tanpa memakai cadangan darurat.' },
+    { range: '3–4', definition: 'Defisit berulang Rp 40–100 jt/thn; tidak layak tanpa sponsor eksternal besar.' },
+    { range: '5–6', definition: 'Defisit berulang Rp 20–40 jt/thn; memerlukan dana tambahan rutin terdokumentasi.' },
+    { range: '7–8', definition: 'Defisit rutin kecil (>Rp 0 s.d. ≤Rp 20 jt/thn) atau biaya awal belum tertutup — tetap BELUM layak tanpa dana khusus (cadangan darurat tidak boleh dihitung).' },
+    { range: '9–10', definition: 'Seluruh biaya rutin & kedatangan awal tertutup beasiswa/dana khusus terjamin tanpa memakai cadangan darurat.' },
   ],
   academicCompatibility: [
     { range: '1–2', definition: 'Tidak sesuai bidang Teknik Industri maupun Teknik Mesin.' },
@@ -420,12 +476,21 @@ export function calculateFinancialBreakdown(
   fxShockPercent = 0,
   emergencyReserveIdr = EMERGENCY_RESERVE_ANNUAL_IDR,
   approvedAdditionalAnnualIdr = 0,
+  approvedAdditionalOneTimeIdr = 0,
+  approvedAdditionalYears?: number,
 ): FinancialBreakdown {
   const fxFactor = 1 + fxShockPercent / 100;
   const fx = program.fxToIdr * fxFactor;
   const totalYears = program.duration.totalYears;
+  const preparatoryYears = program.duration.preparatoryYears;
   const tuitionPayingYears = program.duration.tuitionPayingYears;
   const coverageYears = Math.min(totalYears, program.duration.scholarshipCoverageYears);
+  const dedicatedAnnual = Math.max(0, approvedAdditionalAnnualIdr);
+  const dedicatedOneTime = Math.max(0, approvedAdditionalOneTimeIdr);
+  const effectiveAdditionalYears =
+    approvedAdditionalYears !== undefined
+      ? Math.max(0, approvedAdditionalYears)
+      : totalYears;
 
   // Tuition varies cleanly by scenario when explicit override exists (e.g., MOE Grant vs unsubsidised)
   const effectiveTuitionLocal =
@@ -439,46 +504,138 @@ export function calculateFinancialBreakdown(
   const insuranceVisaMiscLocal = program.annualInsuranceAndVisaLocal + program.annualMiscLocal;
   const grossLocal = effectiveTuitionLocal + livingAndHousingLocal + insuranceVisaMiscLocal;
 
-  // Separate scholarship benefit components (NO double-counting, NO conditional travel grants!)
-  let coveredTuitionLocal = 0;
-  let coveredStipendLocal = 0;
-  let coveredHousingLocal = 0;
-  let settlementGrantLocal = 0;
+  // Separate scholarship benefit components (NO double-counting, NO conditional travel grants, NO computer->relocation mixing!)
+  let fullCoveredTuitionLocal = 0;
+  let fullCoveredStipendLocal = 0;
+  let fullCoveredHousingLocal = 0;
+  let relocationGrantLocal = 0;
+  let computerAllowanceLocal = 0;
   let fundingAssumptionNote = '';
 
   if (scenario === 'fully_funded') {
-    const uncappedTuition = effectiveTuitionLocal * Math.max(0, Math.min(1, program.scholarshipTuitionCoverageRatio));
-    coveredTuitionLocal =
+    const uncappedTuition =
+      effectiveTuitionLocal * Math.max(0, Math.min(1, program.scholarshipTuitionCoverageRatio));
+    fullCoveredTuitionLocal =
       program.scholarshipTuitionCapAnnualLocal !== undefined
         ? Math.min(effectiveTuitionLocal, program.scholarshipTuitionCapAnnualLocal, uncappedTuition)
         : uncappedTuition;
-    coveredStipendLocal = Math.max(0, program.scholarshipStipendAnnualLocal);
-    // Prevent housing allowance from exceeding actual housing expense when treated as in-kind room offset,
-    // while still avoiding double-counting stipend against housing.
-    coveredHousingLocal = program.scholarshipHousingIsInKind
+    fullCoveredStipendLocal = Math.max(0, program.scholarshipStipendAnnualLocal);
+    fullCoveredHousingLocal = program.scholarshipHousingIsInKind
       ? Math.min(housingLocal, Math.max(0, program.scholarshipHousingAnnualLocal))
       : Math.max(0, program.scholarshipHousingAnnualLocal);
-    settlementGrantLocal = Math.max(0, program.scholarshipOneTimeSettlementGrantLocal);
-    fundingAssumptionNote = `Beasiswa penuh terjamin (${coverageYears} thn): tunjangan perjalanan kondisional tidak dihitung sebagai kas pasti.`;
+    relocationGrantLocal = Math.max(0, program.scholarshipRelocationGrantLocal);
+    computerAllowanceLocal = Math.max(0, program.scholarshipComputerAllowanceLocal);
+    fundingAssumptionNote =
+      computerAllowanceLocal > 0
+        ? `Beasiswa penuh terjamin (${coverageYears} thn): tunjangan perjalanan kondisional & tunjangan laptop/komputer dipisahkan dari kas relokasi.`
+        : `Beasiswa penuh terjamin (${coverageYears} thn): tunjangan perjalanan kondisional tidak dihitung sebagai kas pasti.`;
   } else if (scenario === 'partially_funded') {
-    coveredTuitionLocal = Math.min(effectiveTuitionLocal, Math.max(0, program.partialTuitionCoveredAnnualLocal));
-    coveredStipendLocal = Math.max(0, program.partialStipendAnnualLocal);
-    coveredHousingLocal = Math.max(0, program.partialHousingAnnualLocal);
-    settlementGrantLocal = 0;
+    fullCoveredTuitionLocal = Math.min(
+      effectiveTuitionLocal,
+      Math.max(0, program.partialTuitionCoveredAnnualLocal),
+    );
+    fullCoveredStipendLocal = Math.max(0, program.partialStipendAnnualLocal);
+    fullCoveredHousingLocal = Math.max(0, program.partialHousingAnnualLocal);
+    relocationGrantLocal = 0;
+    computerAllowanceLocal = 0;
     fundingAssumptionNote = program.partialFundingAssumptionNote;
   } else {
-    coveredTuitionLocal = 0;
-    coveredStipendLocal = 0;
-    coveredHousingLocal = 0;
-    settlementGrantLocal = 0;
+    fullCoveredTuitionLocal = 0;
+    fullCoveredStipendLocal = 0;
+    fullCoveredHousingLocal = 0;
+    relocationGrantLocal = 0;
+    computerAllowanceLocal = 0;
     fundingAssumptionNote =
       program.rejectedTuitionNote ??
       'Skenario penolakan beasiswa: seluruh biaya kuliah, hidup, hunian, asuransi, dan relokasi ditanggung mandiri.';
   }
 
-  // Cap total recurring coverage at gross recurring local cost so surplus stipend doesn't create negative gap
-  // (surplus notes can be inspected via raw covered amounts).
-  const rawCoveredLocal = coveredTuitionLocal + coveredStipendLocal + coveredHousingLocal;
+  // One-time initial settlement (STRICTLY excludes computer allowance & NEVER amortized into annual recurring)
+  const initialSettlementGrossIdr = Math.round(program.initialSettlementLocal * fx);
+  const initialSettlementRelocationGrantIdr = Math.round(
+    Math.min(program.initialSettlementLocal, relocationGrantLocal) * fx,
+  );
+  const initialSettlementGapIdr = Math.round(
+    Math.max(0, program.initialSettlementLocal - relocationGrantLocal) * fx,
+  );
+  const netInitialSettlementGapIdr = Math.max(0, initialSettlementGapIdr - dedicatedOneTime);
+  const computerAllowanceIdr = Math.round(computerAllowanceLocal * fx);
+
+  // Build TRUE year-by-year schedule
+  const yearlySchedule: YearlyFinancialRow[] = [];
+  let remainingYears = totalYears;
+  let remainingPrep = preparatoryYears;
+  let remainingScholarship = coverageYears;
+  let remainingAdditional = effectiveAdditionalYears;
+  let yearIndex = 1;
+
+  while (remainingYears > 1e-9) {
+    const yearWeight = Math.min(1, remainingYears);
+    const isPrep = remainingPrep > 1e-9;
+    // Tuition-free prep year when tuitionPayingYears === normalStudyYears (e.g. KIT Studienkolleg)
+    const paysTuitionThisYear =
+      !isPrep || tuitionPayingYears > program.duration.normalStudyYears;
+    const schFraction = Math.min(yearWeight, remainingScholarship);
+    const addFraction = Math.min(yearWeight, remainingAdditional);
+
+    const tuitionY = paysTuitionThisYear ? effectiveTuitionLocal * yearWeight : 0;
+    const livingAndHousingY = livingAndHousingLocal * yearWeight;
+    const insuranceY = insuranceVisaMiscLocal * yearWeight;
+    const grossY = tuitionY + livingAndHousingY + insuranceY;
+
+    const schRatio = yearWeight > 0 ? schFraction / yearWeight : 0;
+    const coveredTuitionY = paysTuitionThisYear ? fullCoveredTuitionLocal * yearWeight * schRatio : 0;
+    const coveredStipendY = fullCoveredStipendLocal * yearWeight * schRatio;
+    const coveredHousingY = fullCoveredHousingLocal * yearWeight * schRatio;
+    const rawCoveredY = coveredTuitionY + coveredStipendY + coveredHousingY;
+    const coveredTotalY = Math.min(grossY, rawCoveredY);
+
+    const recurringGapBeforeIdr = Math.round(Math.max(0, grossY - rawCoveredY) * fx);
+    const maxAdditionalThisYearIdr = Math.round(dedicatedAnnual * addFraction);
+    const appliedAdditionalIdr = Math.min(recurringGapBeforeIdr, maxAdditionalThisYearIdr);
+    const netRecurringGapYIdr = Math.max(0, recurringGapBeforeIdr - appliedAdditionalIdr);
+
+    const settleGapBeforeY = yearIndex === 1 ? initialSettlementGapIdr : 0;
+    const appliedOneTimeY = yearIndex === 1 ? Math.min(settleGapBeforeY, dedicatedOneTime) : 0;
+    const netSettleGapY = yearIndex === 1 ? netInitialSettlementGapIdr : 0;
+
+    const phaseLabel = isPrep
+      ? `Tahun ${yearIndex} (Persiapan)`
+      : yearWeight < 1
+        ? `Tahun ${yearIndex} (1 Semester)`
+        : `Tahun ${yearIndex} (S1)`;
+
+    yearlySchedule.push({
+      yearNumber: yearIndex,
+      yearWeight,
+      label: phaseLabel,
+      phase: isPrep ? 'preparatory' : 'degree',
+      tuitionLocal: Math.round(tuitionY),
+      livingAndHousingLocal: Math.round(livingAndHousingY),
+      insuranceVisaMiscLocal: Math.round(insuranceY),
+      grossLocal: Math.round(grossY),
+      coveredTuitionLocal: Math.round(coveredTuitionY),
+      coveredStipendLocal: Math.round(coveredStipendY),
+      coveredHousingLocal: Math.round(coveredHousingY),
+      coveredTotalLocal: Math.round(coveredTotalY),
+      recurringGapBeforeAdditionalIdr: recurringGapBeforeIdr,
+      approvedAdditionalAppliedIdr: appliedAdditionalIdr,
+      netRecurringGapIdr: netRecurringGapYIdr,
+      initialSettlementGapIdr: settleGapBeforeY,
+      approvedOneTimeAppliedIdr: appliedOneTimeY,
+      netInitialSettlementGapIdr: netSettleGapY,
+      totalOutOfPocketYearIdr: netRecurringGapYIdr + netSettleGapY,
+    });
+
+    remainingYears = Math.max(0, remainingYears - yearWeight);
+    remainingPrep = Math.max(0, remainingPrep - yearWeight);
+    remainingScholarship = Math.max(0, remainingScholarship - schFraction);
+    remainingAdditional = Math.max(0, remainingAdditional - addFraction);
+    yearIndex++;
+  }
+
+  // Standard full degree-year reference figures (IDR)
+  const rawCoveredLocal = fullCoveredTuitionLocal + fullCoveredStipendLocal + fullCoveredHousingLocal;
   const effectiveCoveredLocal = Math.min(grossLocal, rawCoveredLocal);
 
   const grossAnnualIdr = Math.round(grossLocal * fx);
@@ -487,40 +644,33 @@ export function calculateFinancialBreakdown(
   const housingIdr = Math.round(housingLocal * fx);
   const livingAndHousingIdr = Math.round(livingAndHousingLocal * fx);
   const insuranceVisaMiscIdr = Math.round(insuranceVisaMiscLocal * fx);
-  const coveredTuitionAnnualIdr = Math.round(coveredTuitionLocal * fx);
-  const coveredStipendAnnualIdr = Math.round(coveredStipendLocal * fx);
-  const coveredHousingAnnualIdr = Math.round(coveredHousingLocal * fx);
+  const coveredTuitionAnnualIdr = Math.round(fullCoveredTuitionLocal * fx);
+  const coveredStipendAnnualIdr = Math.round(fullCoveredStipendLocal * fx);
+  const coveredHousingAnnualIdr = Math.round(fullCoveredHousingLocal * fx);
   const coveredAnnualIdr = Math.round(effectiveCoveredLocal * fx);
 
   const annualGapIdr = Math.round(Math.max(0, grossLocal - rawCoveredLocal) * fx);
-  const netAnnualGapAfterApprovedIdr = Math.max(0, annualGapIdr - Math.max(0, approvedAdditionalAnnualIdr));
+  const maxAnnualRecurringGapIdr = yearlySchedule.reduce(
+    (max, r) => Math.max(max, r.netRecurringGapIdr),
+    0,
+  );
+  const netAnnualGapAfterApprovedIdr = maxAnnualRecurringGapIdr;
 
-  // One-time initial settlement (NEVER amortized/hidden inside annual operating cost)
-  const initialSettlementGrossIdr = Math.round(program.initialSettlementLocal * fx);
-  const initialSettlementGrantIdr = Math.round(
-    Math.min(program.initialSettlementLocal, settlementGrantLocal) * fx,
+  // Cumulative totals derived strictly from yearlySchedule
+  const cumulativeGrossIdr = yearlySchedule.reduce((s, r) => s + Math.round(r.grossLocal * fx), 0);
+  const cumulativeRecurringGapIdr = yearlySchedule.reduce(
+    (s, r) => s + r.recurringGapBeforeAdditionalIdr,
+    0,
   );
-  const initialSettlementGapIdr = Math.round(
-    Math.max(0, program.initialSettlementLocal - settlementGrantLocal) * fx,
-  );
-
-  // Cumulative cost across ACTUAL programme duration (not hardcoded 4 years!)
-  const uncoveredCoverageYearsGap = Math.max(0, totalYears - coverageYears);
-  const coveredYearsPortion = Math.min(totalYears, coverageYears);
-  const fullSelfYearLocal = effectiveTuitionLocal + livingAndHousingLocal + insuranceVisaMiscLocal;
-  const cumulativeGrossIdr = Math.round(
-    (effectiveTuitionLocal * tuitionPayingYears +
-      (livingAndHousingLocal + insuranceVisaMiscLocal) * totalYears) *
-      fx,
-  );
-  const cumulativeRecurringGapIdr = Math.round(
-    (Math.max(0, grossLocal - rawCoveredLocal) * coveredYearsPortion +
-      fullSelfYearLocal * uncoveredCoverageYearsGap) *
-      fx,
+  const cumulativeNetRecurringGapAfterApprovedIdr = yearlySchedule.reduce(
+    (s, r) => s + r.netRecurringGapIdr,
+    0,
   );
   const cumulativeTotalGapIdr = cumulativeRecurringGapIdr + initialSettlementGapIdr;
+  const cumulativeNetTotalGapIdr =
+    cumulativeNetRecurringGapAfterApprovedIdr + netInitialSettlementGapIdr;
 
-  // Emergency reserve exposure (risk buffer — NEVER counted as recurring income!)
+  // Emergency reserve exposure (RISK BUFFER ONLY — never treated as income or eligibility!)
   const emergencyReserveExposureAnnualIdr = Math.min(
     emergencyReserveIdr,
     netAnnualGapAfterApprovedIdr,
@@ -529,32 +679,36 @@ export function calculateFinancialBreakdown(
     0,
     netAnnualGapAfterApprovedIdr - emergencyReserveIdr,
   );
-
-  const passesStrictZeroDeficit =
-    annualGapIdr === 0 && initialSettlementGapIdr === 0 && uncoveredCoverageYearsGap === 0;
-  const passesEmergencyCap =
+  const uncoveredCoverageYearsGap = Math.max(0, totalYears - coverageYears);
+  const withinEmergencyReserveReferenceOnly =
     netAnnualGapAfterApprovedIdr <= emergencyReserveIdr &&
-    initialSettlementGapIdr <= emergencyReserveIdr &&
+    netInitialSettlementGapIdr <= emergencyReserveIdr &&
+    uncoveredCoverageYearsGap === 0;
+
+  // Strict zero-deficit checks (annual & one-time examined SEPARATELY)
+  const passesStrictZeroDeficit =
+    cumulativeRecurringGapIdr === 0 &&
+    initialSettlementGapIdr === 0 &&
+    uncoveredCoverageYearsGap === 0;
+
+  const passesFundedZeroDeficit =
+    cumulativeNetRecurringGapAfterApprovedIdr === 0 &&
+    netInitialSettlementGapIdr === 0 &&
     uncoveredCoverageYearsGap === 0;
 
   let statusTier: FinancialSustainabilityTier;
   let statusLabel: FinancialBreakdown['statusLabel'];
 
-  if (annualGapIdr === 0 && initialSettlementGapIdr === 0 && uncoveredCoverageYearsGap === 0) {
+  if (passesStrictZeroDeficit) {
     statusTier = 'Sustainable';
     statusLabel = 'Berkelanjutan';
-  } else if (
-    netAnnualGapAfterApprovedIdr === 0 &&
-    approvedAdditionalAnnualIdr > 0 &&
-    (initialSettlementGapIdr === 0 ||
-      approvedAdditionalAnnualIdr >= annualGapIdr + initialSettlementGapIdr) &&
-    uncoveredCoverageYearsGap === 0
-  ) {
+  } else if (passesFundedZeroDeficit) {
     statusTier = 'Sustainable (Additional Funding)';
     statusLabel = 'Berkelanjutan (Dana Tambahan)';
-  } else if (passesEmergencyCap) {
+  } else if (withinEmergencyReserveReferenceOnly) {
+    // Still NOT eligible for primary! Emergency reserve does NOT cover gaps.
     statusTier = 'Conditional';
-    statusLabel = 'Bersyarat (Defisit / Buffer)';
+    statusLabel = 'Bersyarat (Defisit / Menunggu Dana)';
   } else {
     statusTier = 'Not Financially Viable';
     statusLabel = 'Tidak Layak Finansial';
@@ -562,9 +716,10 @@ export function calculateFinancialBreakdown(
 
   return {
     totalYears,
-    preparatoryYears: program.duration.preparatoryYears,
+    preparatoryYears,
     tuitionPayingYears,
     scholarshipCoverageYears: coverageYears,
+    yearlySchedule,
     grossAnnualIdr,
     tuitionIdr,
     livingIdr,
@@ -576,18 +731,27 @@ export function calculateFinancialBreakdown(
     coveredHousingAnnualIdr,
     coveredAnnualIdr,
     annualGapIdr,
+    maxAnnualRecurringGapIdr,
     netAnnualGapAfterApprovedIdr,
     initialSettlementGrossIdr,
-    initialSettlementGrantIdr,
+    initialSettlementRelocationGrantIdr,
     initialSettlementGapIdr,
+    netInitialSettlementGapIdr,
+    computerAllowanceIdr,
+    approvedAdditionalAnnualIdr: dedicatedAnnual,
+    approvedAdditionalOneTimeIdr: dedicatedOneTime,
+    approvedAdditionalYears: effectiveAdditionalYears,
     cumulativeGrossIdr,
     cumulativeRecurringGapIdr,
+    cumulativeNetRecurringGapAfterApprovedIdr,
     cumulativeTotalGapIdr,
+    cumulativeNetTotalGapIdr,
     emergencyReserveAnnualIdr: emergencyReserveIdr,
     emergencyReserveExposureAnnualIdr,
     emergencyReserveExceededByIdr,
+    withinEmergencyReserveReferenceOnly,
     passesStrictZeroDeficit,
-    passesEmergencyCap,
+    passesFundedZeroDeficit,
     statusTier,
     statusLabel,
     fundingAssumptionNote,
@@ -599,6 +763,7 @@ export function calculateFxStressSeries(
   scenario: FundingScenarioId,
   emergencyReserveIdr = EMERGENCY_RESERVE_ANNUAL_IDR,
   approvedAdditionalAnnualIdr = 0,
+  approvedAdditionalOneTimeIdr = 0,
 ): FxStressPoint[] {
   const shocks: (0 | 5 | 10 | 15)[] = [0, 5, 10, 15];
   return shocks.map((shockPct) => {
@@ -608,14 +773,17 @@ export function calculateFxStressSeries(
       shockPct,
       emergencyReserveIdr,
       approvedAdditionalAnnualIdr,
+      approvedAdditionalOneTimeIdr,
     );
     return {
       shockPct,
       annualGapIdr: fin.netAnnualGapAfterApprovedIdr,
       initialSettlementGapIdr: fin.initialSettlementGapIdr,
+      netInitialSettlementGapIdr: fin.netInitialSettlementGapIdr,
       cumulativeTotalGapIdr: fin.cumulativeTotalGapIdr,
+      cumulativeNetTotalGapIdr: fin.cumulativeNetTotalGapIdr,
       statusTier: fin.statusTier,
-      passesEmergencyCap: fin.passesEmergencyCap,
+      passesFundedZeroDeficit: fin.passesFundedZeroDeficit,
     };
   });
 }
@@ -627,6 +795,7 @@ export function evaluatePrograms(
   fxShockPercent = 0,
   respectHardConstraints = false,
   approvedAdditionalAnnualIdr = 0,
+  approvedAdditionalOneTimeIdr = 0,
 ): EvaluatedProgram[] {
   const normalizedWeights = normalizeWeights(weights);
   const list = programs.map((p) => {
@@ -637,24 +806,43 @@ export function evaluatePrograms(
       fxShockPercent,
       EMERGENCY_RESERVE_ANNUAL_IDR,
       approvedAdditionalAnnualIdr,
+      approvedAdditionalOneTimeIdr,
     );
     const confidenceSummary = summarizeConfidence(p.evidence);
-    const eligibleForPrimary = financial.passesEmergencyCap && !p.hasReturnHomeConflict;
-    let eligibilityReason = 'Memenuhi batas kendala keras (bersyarat surat beasiswa resmi).';
+
+    // STRICT rule: emergency reserve NEVER grants eligibility.
+    // Primary eligibility requires zero uncovered recurring gap AND zero uncovered initial gap
+    // (covered either by guaranteed scholarship or explicit dedicated funding) + no return-home conflict.
+    const eligibleForPrimary =
+      financial.passesFundedZeroDeficit &&
+      !p.hasReturnHomeConflict;
+
+    let eligibilityReason = '';
     if (p.hasReturnHomeConflict) {
-      eligibilityReason = 'Konflik yuridis: kewajiban pulang bertentangan dengan target kerja luar negeri.';
-    } else if (!financial.passesEmergencyCap) {
       eligibilityReason =
-        financial.netAnnualGapAfterApprovedIdr > EMERGENCY_RESERVE_ANNUAL_IDR
-          ? `Defisit tahunan (${formatIdrMillions(financial.netAnnualGapAfterApprovedIdr)}) melewati cadangan darurat Rp 20 jt/thn.`
-          : financial.initialSettlementGapIdr > EMERGENCY_RESERVE_ANNUAL_IDR
-            ? `Biaya kedatangan awal (${formatIdrMillions(financial.initialSettlementGapIdr)}) melewati batas Rp 20 jt.`
-            : 'Durasi cakupan beasiswa lebih pendek dari durasi studi standar.';
+        'Konflik yuridis: kewajiban pulang bertentangan dengan target kerja luar negeri.';
     } else if (financial.statusTier === 'Sustainable') {
-      eligibilityReason = 'Berkelanjutan penuh: defisit rutin & biaya awal tertutup beasiswa terjamin.';
-    } else if (financial.statusTier === 'Conditional') {
       eligibilityReason =
-        'Bersyarat: ada defisit rutin/awal yang memerlukan cadangan darurat atau dana tambahan terdokumentasi.';
+        'Layak primer: seluruh defisit rutin & biaya kedatangan awal tertutup beasiswa terjamin tanpa cadangan darurat.';
+    } else if (financial.statusTier === 'Sustainable (Additional Funding)') {
+      eligibilityReason =
+        'Layak primer (dengan dana khusus): defisit rutin & biaya awal tertutup dana tambahan terdokumentasi di luar cadangan darurat.';
+    } else {
+      const reasons: string[] = [];
+      if (financial.scholarshipCoverageYears < financial.totalYears) {
+        reasons.push('durasi cakupan beasiswa lebih pendek dari durasi studi');
+      }
+      if (financial.netAnnualGapAfterApprovedIdr > 0) {
+        reasons.push(
+          `defisit rutin ${formatIdrMillions(financial.netAnnualGapAfterApprovedIdr)}/thn belum tertutup dana khusus`,
+        );
+      }
+      if (financial.netInitialSettlementGapIdr > 0) {
+        reasons.push(
+          `biaya awal satu kali ${formatIdrMillions(financial.netInitialSettlementGapIdr)} belum tertutup dana khusus`,
+        );
+      }
+      eligibilityReason = `BELUM layak primer (cadangan darurat tidak dihitung sebagai pembiayaan): ${reasons.join('; ')}.`;
     }
 
     return {
@@ -670,7 +858,7 @@ export function evaluatePrograms(
     };
   });
 
-  // Sort ALL descending by weightedScore to compute baseline rank transparently
+  // Sort ALL descending by weightedScore to compute strategic-attractiveness rank transparently
   list.sort((a, b) => b.weightedScore - a.weightedScore || a.id.localeCompare(b.id));
   const withRanks = list.map((item, idx) => ({ ...item, rank: idx + 1 }));
 
@@ -694,6 +882,7 @@ export function evaluatePrograms(
 export function runSensitivityAnalysis(
   programs: ProgramEvaluationInput[],
   approvedAdditionalAnnualIdr = 0,
+  approvedAdditionalOneTimeIdr = 0,
 ): Record<ScenarioPresetId, SensitivityPresetSummary> {
   const presets: ScenarioPresetId[] = [
     'baseline',
@@ -709,6 +898,7 @@ export function runSensitivityAnalysis(
     0,
     false,
     approvedAdditionalAnnualIdr,
+    approvedAdditionalOneTimeIdr,
   );
   const baseScoreMap = new Map(baseEval.map((e) => [e.id, e.weightedScore]));
   const baseRankMap = new Map(baseEval.map((e) => [e.id, e.rank]));
@@ -723,6 +913,7 @@ export function runSensitivityAnalysis(
       0,
       false,
       approvedAdditionalAnnualIdr,
+      approvedAdditionalOneTimeIdr,
     );
     const first = evaluated[0];
     const firstEligible = evaluated.find((e) => e.eligibleForPrimary) ?? null;
@@ -730,17 +921,17 @@ export function runSensitivityAnalysis(
     let explanation = '';
     if (preset === 'baseline') {
       explanation = firstEligible
-        ? `Pada bobot seimbang, opsi teratas yang lolos kendala keras adalah ${firstEligible.university} (${firstEligible.weightedScore.toFixed(2)}).`
-        : 'Tidak ada program yang lolos kendala keras pada skenario baseline.';
+        ? `Pada bobot seimbang, opsi teratas yang lolos kendala finansial ketat adalah ${firstEligible.university} (${firstEligible.weightedScore.toFixed(2)}).`
+        : `Belum ada program yang lolos kendala finansial ketat tanpa dana tambahan khusus (kandidat terdekat: ${first.university}, masih menyisakan biaya awal/rutin yang belum tertutup).`;
     } else if (preset === 'funding_first') {
       explanation =
-        'Menaikkan bobot finansial ke 60% mendorong jalur tanpa defisit & tanpa bond panjang naik tajam.';
+        'Menaikkan bobot finansial ke 60% mendorong jalur tanpa defisit rutin & tanpa bond panjang naik tajam (bukan probabilitas diterima).';
     } else if (preset === 'career_first') {
       explanation =
         'Menaikkan bobot kerja & imigrasi ke 43% menguntungkan hub berbahasa Inggris dan jalur izin kerja terbuka.';
     } else {
       explanation =
-        'Menaikkan bobot akademik ke 35% menempatkan program ISE murni di puncak, terlepas dari status kendala finansial.';
+        'Menaikkan bobot akademik ke 35% menempatkan program ISE murni di puncak indeks daya tarik, terlepas dari status kendala finansial.';
     }
 
     output[preset] = {
@@ -750,7 +941,7 @@ export function runSensitivityAnalysis(
       topEligibleId: firstEligible ? firstEligible.id : null,
       topEligibleName: firstEligible
         ? `${firstEligible.university} — ${firstEligible.program}`
-        : 'Tidak ada yang lolos kendala keras',
+        : 'Tidak ada yang lolos tanpa dana khusus',
       topEligibleScore: firstEligible ? firstEligible.weightedScore : null,
       ordered: evaluated.map((e) => ({
         id: e.id,

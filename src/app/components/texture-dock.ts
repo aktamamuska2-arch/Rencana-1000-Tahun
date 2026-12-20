@@ -122,7 +122,7 @@ import {
 
         <button
           type="button"
-          (click)="open.update(v => !v)"
+          (click)="open.set(!open())"
           class="inline-flex h-10 items-center gap-2 rounded-lg border border-[#C9C1B2] bg-white/92 px-3 text-xs font-medium text-[#141413] shadow-sm backdrop-blur-md transition-colors hover:bg-[#F2EFE9] whitespace-nowrap shrink-0 cursor-pointer"
           [attr.aria-expanded]="open()"
           aria-label="Buka pengatur tekstur latar"

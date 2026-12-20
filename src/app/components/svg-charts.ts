@@ -258,8 +258,8 @@ export class WeightedBarChart {
   }
 
   protected statusTag(item: EvaluatedProgram): string {
-    if (item.eligibleForPrimary && item.financial.statusTier === 'Conditional') return 'LAYAK·SYARAT';
     if (item.eligibleForPrimary) return 'LAYAK';
+    if (item.financial.statusTier === 'Conditional') return 'BERSYARAT';
     return 'DEFISIT';
   }
 }
@@ -287,7 +287,7 @@ export class WeightedBarChart {
           @for (pt of line.pts; track pt.x) {
             <circle [attr.cx]="pt.x" [attr.cy]="pt.y" r="3.8" [attr.fill]="line.color" />
           }
-          <text [attr.x]="604" [attr.y]="line.lastY + 4" font-family="Plus Jakarta Sans, sans-serif" font-size="10.2" font-weight="600" [attr.fill]="line.color">
+          <text [attr.x]="604" [attr.y]="line.lastY + 4" font-family="Plus Jakarta Sans, sans-serif" font-size="9.8" font-weight="600" [attr.fill]="line.color">
             {{ line.label }} ({{ line.lastScore.toFixed(2) }})
           </text>
         }
@@ -308,6 +308,7 @@ export class SensitivityChart {
 
   private readonly tracked = [
     { id: 'jp-mext', label: 'Jepang MEXT', color: '#16423C' },
+    { id: 'nus-ise-ius', label: 'NUS (IUS)', color: '#1D4ED8' },
     { id: 'nus-ise-aus', label: 'NUS (AUS)', color: '#1E3A5F' },
     { id: 'nus-ise-st', label: 'NUS (S&T)', color: '#0F766E' },
     { id: 'tw-ncku', label: 'NCKU Taiwan', color: '#B45309' },

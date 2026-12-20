@@ -8,6 +8,7 @@ import {
   EMERGENCY_RESERVE_ANNUAL_IDR,
   type EvaluatedProgram,
   type FundingScenarioId,
+  MODEL_METHODOLOGY_DISCLOSURE,
   SCORING_RUBRICS,
   type ScenarioPresetId,
   WEIGHT_PRESETS,
@@ -38,11 +39,28 @@ import {
           Uji Bobot, Dana Tambahan, Kurs &amp; Bukti Kriteria
         </h1>
         <p class="mt-3 max-w-3xl text-sm leading-relaxed text-[#57534E]">
-          Cadangan darurat Rp 20 jt/thn dipisahkan secara ketat dari pendapatan. Gunakan kolom
-          <strong>Dana Tambahan Terkonfirmasi</strong> bila ada sponsor eksternal/keluarga di luar buffer darurat,
-          dan klik baris program mana pun untuk mengaudit rubrik serta sumber bukti 8 kriteria.
+          Cadangan darurat Rp 20 jt/thn dipisahkan secara ketat dari pendapatan dan tidak pernah menutup defisit
+          rutin maupun biaya awal. Gunakan kontrol <strong>Dana Tambahan Rutin</strong> dan
+          <strong>Dana Tambahan Satu Kali</strong> hanya bila ada sponsor resmi di luar buffer darurat, dan klik
+          baris program mana pun untuk mengaudit rubrik, jadwal per tahun, serta sumber bukti 8 kriteria.
         </p>
       </header>
+
+      <!-- Conceptual Separation Notice -->
+      <section class="mt-6 grid gap-3 rounded-xl border border-[#E2DDD3] bg-[#F9F8F5] p-4 text-xs text-[#44403C] md:grid-cols-3">
+        <div>
+          <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#1E3A5F]">Skor Daya Tarik Strategis</div>
+          <p class="mt-1 leading-relaxed">{{ methodology.weightedScoreNote }}</p>
+        </div>
+        <div>
+          <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#B45309]">Bukan Peluang Penerimaan</div>
+          <p class="mt-1 leading-relaxed">{{ methodology.admissionProbabilityNote }}</p>
+        </div>
+        <div>
+          <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#9A3412]">Aturan Cadangan Darurat</div>
+          <p class="mt-1 leading-relaxed">{{ methodology.emergencyReserveRule }}</p>
+        </div>
+      </section>
 
       <!-- Live Summary Strip -->
       <section class="grid grid-cols-2 border-b border-[#E2DDD3] md:grid-cols-4" aria-live="polite">
@@ -73,8 +91,8 @@ import {
           <div
             class="mt-1 font-mono text-xl font-semibold tabular-nums"
             [class.text-[#16423C]]="topRaw()?.financial?.netAnnualGapAfterApprovedIdr === 0"
-            [class.text-[#B45309]]="(topRaw()?.financial?.netAnnualGapAfterApprovedIdr ?? 0) > 0 && topRaw()?.financial?.passesEmergencyCap"
-            [class.text-[#9A3412]]="!topRaw()?.financial?.passesEmergencyCap"
+            [class.text-[#B45309]]="(topRaw()?.financial?.netAnnualGapAfterApprovedIdr ?? 0) > 0 && topRaw()?.financial?.statusTier === 'Conditional'"
+            [class.text-[#9A3412]]="topRaw()?.financial?.statusTier === 'Not Financially Viable'"
           >
             {{ topRaw() ? formatM(topRaw()!.financial.netAnnualGapAfterApprovedIdr) : '—' }}
           </div>
@@ -176,6 +194,30 @@ import {
               />
               <p class="mt-1 text-[10.5px] leading-relaxed text-[#78716C]">
                 Hanya dana sponsor/keluarga resmi yang disetujui — <strong>terpisah</strong> dari cadangan darurat Rp 20 jt/thn.
+              </p>
+            </div>
+
+            <div class="border-t border-[#F2EFE9] pt-4">
+              <div class="flex items-center justify-between">
+                <label for="add-onetime-slider" class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#141413]">
+                  Dana Tambahan Satu Kali (Awal)
+                </label>
+                <span class="font-mono text-xs font-semibold text-[#1E3A5F] tabular-nums">
+                  Rp {{ approvedOneTimeJt() }} jt
+                </span>
+              </div>
+              <input
+                id="add-onetime-slider"
+                type="range"
+                min="0"
+                max="80"
+                step="2"
+                [value]="approvedOneTimeJt()"
+                (input)="onAdditionalOneTimeChange($event)"
+                class="mt-2 w-full accent-[#1E3A5F]"
+              />
+              <p class="mt-1 text-[10.5px] leading-relaxed text-[#78716C]">
+                Dana satu kali khusus keberangkatan/deposit/awal studi — <strong>tidak</strong> dihitung sebagai dana rutin tahunan.
               </p>
             </div>
 
@@ -293,7 +335,7 @@ import {
               </h2>
               <p class="mt-1 text-xs text-[#78716C]">
                 Hijau = #1 layak kendala keras · Biru = layak lainnya · Oranye karat = defisit / tidak layak finansial.
-                Skor keyakinan bukti ditampilkan terpisah dan tidak diam-diam mengubah skor.
+                Skor daya tarik strategis ≠ peluang diterima. Keyakinan bukti ditampilkan terpisah dan tidak mengubah skor.
               </p>
               <div class="mt-4">
                 <app-weighted-bar-chart [programs]="evaluated()" />
@@ -336,6 +378,8 @@ import {
                           <span>{{ item.financial.totalYears }} thn</span>
                           <span>·</span>
                           <span [class.text-[#9A3412]]="item.bondYears >= 6">{{ item.bondYears }} thn bond</span>
+                          <span>·</span>
+                          <span>Admisi: {{ item.admissionCompetitiveness }}</span>
                           @if (item.requiresWrittenConfirmation) {
                             <span class="text-[#B45309]">· Wajib konfirmasi tertulis</span>
                           }
@@ -349,16 +393,16 @@ import {
                       </td>
                       <td class="px-3.5 py-3 text-right font-mono font-semibold tabular-nums"
                         [class.text-[#16423C]]="item.financial.netAnnualGapAfterApprovedIdr === 0"
-                        [class.text-[#B45309]]="item.financial.netAnnualGapAfterApprovedIdr > 0 && item.financial.passesEmergencyCap"
-                        [class.text-[#9A3412]]="!item.financial.passesEmergencyCap"
+                        [class.text-[#B45309]]="item.financial.netAnnualGapAfterApprovedIdr > 0 && item.financial.statusTier === 'Conditional'"
+                        [class.text-[#9A3412]]="item.financial.statusTier === 'Not Financially Viable'"
                       >
                         {{ formatM(item.financial.netAnnualGapAfterApprovedIdr) }}
                       </td>
                       <td class="px-3.5 py-3 text-right font-mono text-[#44403C] tabular-nums">
-                        {{ formatM(item.financial.initialSettlementGapIdr) }}
+                        {{ formatM(item.financial.netInitialSettlementGapIdr) }}
                       </td>
                       <td class="px-3.5 py-3 text-right font-mono text-[#44403C] tabular-nums">
-                        {{ formatM(item.financial.cumulativeTotalGapIdr) }}
+                        {{ formatM(item.financial.cumulativeNetTotalGapIdr) }}
                       </td>
                       <td class="px-3.5 py-3">
                         <div class="font-mono text-[10px] font-semibold"
@@ -406,21 +450,82 @@ import {
                   </div>
                 </div>
 
-                <div class="mt-4 grid gap-3 rounded-lg bg-[#F9F8F5] p-4 text-xs sm:grid-cols-3">
+                <div class="mt-4 grid gap-3 rounded-lg bg-[#F9F8F5] p-4 text-xs sm:grid-cols-2 lg:grid-cols-4">
                   <div>
-                    <div class="font-mono text-[10px] uppercase tracking-wider text-[#78716C]">Buffer Darurat Terpakai</div>
+                    <div class="font-mono text-[10px] uppercase tracking-wider text-[#78716C]">Buffer Darurat (Hanya Referensi Risiko)</div>
                     <div class="mt-1 font-mono font-semibold text-[#141413]">
                       {{ formatM(sp.financial.emergencyReserveExposureAnnualIdr) }} / {{ formatM(reserveCap) }}
                     </div>
+                    <div class="mt-0.5 text-[10.5px] text-[#78716C]">Tidak dihitung sebagai sumber dana</div>
                   </div>
                   <div>
-                    <div class="font-mono text-[10px] uppercase tracking-wider text-[#78716C]">Asumsi Pendanaan</div>
-                    <div class="mt-1 text-[#44403C]">{{ sp.financial.fundingAssumptionNote }}</div>
+                    <div class="font-mono text-[10px] uppercase tracking-wider text-[#78716C]">Tunjangan Laptop (≠ Relokasi)</div>
+                    <div class="mt-1 font-mono font-semibold text-[#1E3A5F]">
+                      {{ formatM(sp.financial.computerAllowanceIdr) }}
+                    </div>
+                    <div class="mt-0.5 text-[10.5px] text-[#78716C]">Tidak mengurangi biaya kedatangan</div>
+                  </div>
+                  <div>
+                    <div class="font-mono text-[10px] uppercase tracking-wider text-[#78716C]">Kompetitivitas Admisi</div>
+                    <div class="mt-1 font-semibold text-[#141413]">{{ sp.admissionCompetitiveness }}</div>
+                    <div class="mt-0.5 text-[10.5px] text-[#78716C]">{{ sp.admissionProbabilityNote }}</div>
                   </div>
                   <div>
                     <div class="font-mono text-[10px] uppercase tracking-wider text-[#78716C]">Alasan Eligibilitas</div>
                     <div class="mt-1 text-[#44403C]">{{ sp.eligibilityReason }}</div>
                   </div>
+                </div>
+
+                <div class="mt-3 rounded-lg border border-[#E2DDD3] bg-[#FCFBFA] p-3 text-xs text-[#44403C]">
+                  <strong class="font-mono text-[10px] uppercase tracking-wider text-[#78716C]">Asumsi Pendanaan: </strong>
+                  {{ sp.financial.fundingAssumptionNote }}
+                </div>
+
+                <!-- Year-by-year financial schedule -->
+                <div class="mt-4 overflow-x-auto rounded-lg border border-[#E2DDD3]">
+                  <div class="border-b border-[#E2DDD3] bg-[#F2EFE9] px-3 py-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#57534E]">
+                    Jadwal Finansial per Tahun ({{ sp.financial.totalYears }} Tahun · {{ sp.duration.durationNote }})
+                  </div>
+                  <table class="w-full min-w-[640px] border-collapse text-left text-[11px]">
+                    <thead>
+                      <tr class="border-b border-[#E2DDD3] font-mono text-[9.5px] uppercase tracking-wider text-[#78716C]">
+                        <th class="px-3 py-2">Tahun</th>
+                        <th class="px-3 py-2">Tahap</th>
+                        <th class="px-3 py-2 text-right">Celah Awal Rutin</th>
+                        <th class="px-3 py-2 text-right">Dana Tambahan</th>
+                        <th class="px-3 py-2 text-right">Celah Rutin Bersih</th>
+                        <th class="px-3 py-2 text-right">Awal (1×)</th>
+                        <th class="px-3 py-2 text-right">Total Keluar</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[#F2EFE9]">
+                      @for (yr of sp.financial.yearlySchedule; track yr.yearNumber) {
+                        <tr>
+                          <td class="px-3 py-1.5 font-mono font-semibold text-[#141413]">Thn {{ yr.yearNumber }}</td>
+                          <td class="px-3 py-1.5 text-[#57534E]">
+                            {{ yr.label }}
+                            @if (yr.yearWeight < 1) {
+                              <span class="font-mono text-[9.5px] text-[#78716C]"> ({{ yr.yearWeight }} thn)</span>
+                            }
+                          </td>
+                          <td class="px-3 py-1.5 text-right font-mono tabular-nums text-[#44403C]">{{ formatM(yr.recurringGapBeforeAdditionalIdr) }}</td>
+                          <td class="px-3 py-1.5 text-right font-mono tabular-nums text-[#1E3A5F]">{{ formatM(yr.approvedAdditionalAppliedIdr) }}</td>
+                          <td class="px-3 py-1.5 text-right font-mono font-semibold tabular-nums"
+                            [class.text-[#16423C]]="yr.netRecurringGapIdr === 0"
+                            [class.text-[#9A3412]]="yr.netRecurringGapIdr > 0"
+                          >
+                            {{ formatM(yr.netRecurringGapIdr) }}
+                          </td>
+                          <td class="px-3 py-1.5 text-right font-mono tabular-nums text-[#44403C]">
+                            {{ yr.netInitialSettlementGapIdr > 0 ? formatM(yr.netInitialSettlementGapIdr) : '—' }}
+                          </td>
+                          <td class="px-3 py-1.5 text-right font-mono font-semibold tabular-nums text-[#141413]">
+                            {{ formatM(yr.totalOutOfPocketYearIdr) }}
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
                 </div>
 
                 <div class="mt-5 grid gap-3 md:grid-cols-2">
@@ -457,7 +562,7 @@ import {
           <!-- Sensitivity Analysis + Rank Shift Table -->
           <div class="rounded-xl border border-[#E2DDD3] bg-white p-6">
             <h2 class="font-serif-display text-xl font-semibold text-[#141413]">
-              Sensitivitas Lintas 4 Preset (Beasiswa Penuh, Kurs 0%, Dana Tambahan Rp {{ approvedFundingJt() }} jt)
+              Sensitivitas Lintas 4 Preset (Beasiswa Penuh, Kurs 0%, Tambahan Rutin Rp {{ approvedFundingJt() }} jt/thn &amp; Awal Rp {{ approvedOneTimeJt() }} jt)
             </h2>
             <div class="mt-4">
               <app-sensitivity-chart [data]="sensitivityData()" />
@@ -533,6 +638,7 @@ export class Lab {
   protected readonly criterionKeys = CRITERION_KEYS;
   protected readonly criterionLabels = CRITERION_LABELS;
   protected readonly rubrics = SCORING_RUBRICS;
+  protected readonly methodology = MODEL_METHODOLOGY_DISCLOSURE;
   protected readonly reserveCap = EMERGENCY_RESERVE_ANNUAL_IDR;
   protected readonly totalCount = PROGRAM_EVALUATIONS.length;
 
@@ -554,12 +660,14 @@ export class Lab {
   protected readonly fundingScenario = signal<FundingScenarioId>('fully_funded');
   protected readonly fxShock = signal(0);
   protected readonly approvedFundingJt = signal(0);
+  protected readonly approvedOneTimeJt = signal(0);
   protected readonly onlyEligible = signal(false);
   protected readonly selectedProgramId = signal<string>('jp-mext');
   protected readonly showRubrics = signal(false);
 
   protected readonly normalized = computed(() => normalizeWeights(this.weights()));
   protected readonly approvedFundingIdr = computed(() => this.approvedFundingJt() * 1_000_000);
+  protected readonly approvedOneTimeIdr = computed(() => this.approvedOneTimeJt() * 1_000_000);
 
   protected readonly activePresetDescription = computed(() => {
     const p = this.activePreset();
@@ -574,6 +682,7 @@ export class Lab {
       this.fxShock(),
       false,
       this.approvedFundingIdr(),
+      this.approvedOneTimeIdr(),
     ),
   );
 
@@ -585,6 +694,7 @@ export class Lab {
       this.fxShock(),
       this.onlyEligible(),
       this.approvedFundingIdr(),
+      this.approvedOneTimeIdr(),
     ),
   );
 
@@ -608,7 +718,11 @@ export class Lab {
   });
 
   protected readonly sensitivityData = computed(() =>
-    runSensitivityAnalysis(PROGRAM_EVALUATIONS, this.approvedFundingIdr()),
+    runSensitivityAnalysis(
+      PROGRAM_EVALUATIONS,
+      this.approvedFundingIdr(),
+      this.approvedOneTimeIdr(),
+    ),
   );
 
   protected readonly sensitivityRows = computed(() => {
@@ -648,6 +762,12 @@ export class Lab {
     this.approvedFundingJt.set(Number.isFinite(val) ? Math.max(0, val) : 0);
   }
 
+  protected onAdditionalOneTimeChange(event: Event): void {
+    const target = event.target as HTMLInputElement;
+    const val = Number(target.value);
+    this.approvedOneTimeJt.set(Number.isFinite(val) ? Math.max(0, val) : 0);
+  }
+
   protected toggleHardFilter(): void {
     this.onlyEligible.update((v) => !v);
   }
@@ -662,6 +782,7 @@ export class Lab {
     this.fundingScenario.set('fully_funded');
     this.fxShock.set(0);
     this.approvedFundingJt.set(0);
+    this.approvedOneTimeJt.set(0);
     this.onlyEligible.set(false);
     this.selectedProgramId.set('jp-mext');
   }

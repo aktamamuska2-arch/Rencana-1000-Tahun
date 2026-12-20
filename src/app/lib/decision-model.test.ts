@@ -4,12 +4,14 @@ import {
   CITATIONS,
   CONFLICT_AUDIT,
   PROGRAM_EVALUATIONS,
+  RESEARCH_ACCESS_DATE,
   SCHOLARSHIPS,
   STUDENT_PROFILE_AUDIT,
 } from '../data/handbook-data';
 import {
   CRITERION_KEYS,
   EMERGENCY_RESERVE_ANNUAL_IDR,
+  MODEL_METHODOLOGY_DISCLOSURE,
   SCORING_RUBRICS,
   WEIGHT_PRESETS,
   calculateFinancialBreakdown,
@@ -21,7 +23,11 @@ import {
   summarizeConfidence,
 } from './decision-model';
 
-describe('Decision Model & Evidence Integrity Suite', () => {
+describe('Decision Model & Evidence Integrity Suite (Finalization Audit)', () => {
+  it('sets audit reference date to 21 Desember 2026', () => {
+    assert.equal(RESEARCH_ACCESS_DATE, '21 Desember 2026');
+  });
+
   it('normalizes arbitrary weights to exactly 100 and falls back evenly on zeros', () => {
     const raw = {
       scholarshipFeasibility: 2,
@@ -44,112 +50,184 @@ describe('Decision Model & Evidence Integrity Suite', () => {
     assert.ok(Math.abs(eq.scholarshipFeasibility - 12.5) < 1e-6);
   });
 
-  it('computes weighted scores accurately within 0..10', () => {
+  it('computes weighted scores accurately within 0..10 and discloses score != probability', () => {
     const perfect = Object.fromEntries(CRITERION_KEYS.map((k) => [k, 10])) as typeof WEIGHT_PRESETS.baseline.weights;
     assert.ok(Math.abs(calculateWeightedScore(perfect, WEIGHT_PRESETS.baseline.weights) - 10) < 1e-6);
+    assert.match(MODEL_METHODOLOGY_DISCLOSURE.weightedScoreNote.toLowerCase(), /bukan probabilitas/);
   });
 
-  it('separates NUS S&T (6-yr bond + written confirmation) from NUS AUS (3-yr MOE TG) with no employment guarantee', () => {
-    const st = PROGRAM_EVALUATIONS.find((p) => p.id === 'nus-ise-st');
+  it('separates NUS IUS, NUS AUS (3-yr MOE TG), and NUS S&T (6-yr bond) with no employment guarantee', () => {
+    const ius = PROGRAM_EVALUATIONS.find((p) => p.id === 'nus-ise-ius');
     const aus = PROGRAM_EVALUATIONS.find((p) => p.id === 'nus-ise-aus');
-    assert.ok(st && aus, 'Both nus-ise-st and nus-ise-aus must exist');
-    assert.equal(st.bondYears, 6);
-    assert.equal(st.requiresWrittenConfirmation, true);
-    assert.equal(st.employmentGuaranteed, false);
+    const st = PROGRAM_EVALUATIONS.find((p) => p.id === 'nus-ise-st');
+    assert.ok(ius && aus && st, 'ius, aus, and st must all exist');
+
+    assert.equal(ius.bondYears, 3);
+    assert.equal(ius.scholarshipHousingAnnualLocal, 5000);
+    assert.equal(ius.scholarshipComputerAllowanceLocal, 1750);
+    assert.equal(ius.scholarshipRelocationGrantLocal, 0);
+    assert.equal(ius.employmentGuaranteed, false);
+
     assert.equal(aus.bondYears, 3);
+    assert.equal(aus.scholarshipComputerAllowanceLocal, 1750);
+    assert.equal(aus.scholarshipRelocationGrantLocal, 0);
     assert.equal(aus.employmentGuaranteed, false);
 
-    const stSch = SCHOLARSHIPS.find((s) => s.id === 'nus-st');
-    assert.ok(stSch);
-    assert.equal(stSch.bondYears, 6);
-    assert.equal(stSch.confirmationStatus, 'Perlu Konfirmasi Resmi');
+    assert.equal(st.bondYears, 6);
+    assert.equal(st.requiresWrittenConfirmation, true);
+    assert.equal(st.scholarshipComputerAllowanceLocal, 1750);
+    assert.equal(st.scholarshipRelocationGrantLocal, 550); // settling-in 200 + arrival flight 350 ONLY
+    assert.equal(st.employmentGuaranteed, false);
+
+    const nckuDiss = SCHOLARSHIPS.find((s) => s.id === 'ncku-diss');
+    const gksu = SCHOLARSHIPS.find((s) => s.id === 'kr-gksu');
+    assert.ok(nckuDiss && gksu);
+    assert.match(nckuDiss.concurrentRestriction.toLowerCase(), /dilarang digabung.*taiwan moe/);
+    assert.equal(gksu.confirmationStatus, 'Menunggu 2028');
   });
 
-  it('uses actual programme-specific durations (MEXT 5, BME 3.5, KIT 4, others 4)', () => {
+  it('builds a true year-by-year schedule for MEXT (5), BME (3.5), KIT (1 STK + 3 BSc), and 4-yr programs', () => {
     const mext = PROGRAM_EVALUATIONS.find((p) => p.id === 'jp-mext')!;
     const bme = PROGRAM_EVALUATIONS.find((p) => p.id === 'hu-bme')!;
     const kit = PROGRAM_EVALUATIONS.find((p) => p.id === 'de-kit')!;
     const ncku = PROGRAM_EVALUATIONS.find((p) => p.id === 'tw-ncku')!;
 
-    assert.equal(calculateFinancialBreakdown(mext, 'fully_funded', 0).totalYears, 5);
-    assert.equal(calculateFinancialBreakdown(bme, 'fully_funded', 0).totalYears, 3.5);
-    assert.equal(calculateFinancialBreakdown(kit, 'fully_funded', 0).totalYears, 4);
-    assert.equal(kit.duration.preparatoryYears, 1);
-    assert.equal(calculateFinancialBreakdown(ncku, 'fully_funded', 0).totalYears, 4);
+    const mextFin = calculateFinancialBreakdown(mext, 'fully_funded', 0);
+    assert.equal(mextFin.totalYears, 5);
+    assert.equal(mextFin.yearlySchedule.length, 5);
+    assert.equal(mextFin.yearlySchedule[0].phase, 'preparatory');
+    assert.equal(mextFin.yearlySchedule[1].phase, 'degree');
 
-    // Cumulative gap for BME uses 3.5 yrs, NOT 4 yrs
     const bmeFin = calculateFinancialBreakdown(bme, 'fully_funded', 0);
+    assert.equal(bmeFin.totalYears, 3.5);
+    assert.equal(bmeFin.yearlySchedule.length, 4);
+    assert.equal(bmeFin.yearlySchedule[3].yearWeight, 0.5);
     assert.equal(
       bmeFin.cumulativeRecurringGapIdr,
-      Math.round(bmeFin.annualGapIdr * 3.5),
+      bmeFin.yearlySchedule.reduce((s, r) => s + r.recurringGapBeforeAdditionalIdr, 0),
     );
     assert.equal(
       bmeFin.cumulativeTotalGapIdr,
       bmeFin.cumulativeRecurringGapIdr + bmeFin.initialSettlementGapIdr,
     );
+
+    const kitFin = calculateFinancialBreakdown(kit, 'fully_funded', 0);
+    assert.equal(kitFin.totalYears, 4);
+    assert.equal(kitFin.yearlySchedule.length, 4);
+    assert.equal(kitFin.yearlySchedule[0].phase, 'preparatory');
+    assert.equal(kitFin.yearlySchedule[0].tuitionLocal, 0, 'KIT Studienkolleg year should not charge BSc tuition');
+    assert.equal(kitFin.yearlySchedule[1].tuitionLocal, 3000, 'KIT BSc years charge €3,000/yr tuition');
+    assert.ok(kitFin.yearlySchedule[1].grossLocal > kitFin.yearlySchedule[0].grossLocal);
+
+    assert.equal(calculateFinancialBreakdown(ncku, 'fully_funded', 0).totalYears, 4);
   });
 
-  it('strictly separates emergency reserve (Rp 20 jt/thn) from income and enforces 4-tier classification', () => {
-    const mext = PROGRAM_EVALUATIONS.find((p) => p.id === 'jp-mext')!;
-    const ncku = PROGRAM_EVALUATIONS.find((p) => p.id === 'tw-ncku')!;
+  it('never counts computer allowance as relocation cash and never mixes recurring with one-time funding', () => {
+    const ius = PROGRAM_EVALUATIONS.find((p) => p.id === 'nus-ise-ius')!;
     const aus = PROGRAM_EVALUATIONS.find((p) => p.id === 'nus-ise-aus')!;
-    const kit = PROGRAM_EVALUATIONS.find((p) => p.id === 'de-kit')!;
+    const mext = PROGRAM_EVALUATIONS.find((p) => p.id === 'jp-mext')!;
 
-    const mextFin = calculateFinancialBreakdown(mext, 'fully_funded', 0);
-    assert.equal(mextFin.annualGapIdr, 0);
-    assert.ok(mextFin.initialSettlementGapIdr > 0);
-    assert.equal(mextFin.statusTier, 'Conditional'); // one-time relocation buffer needed
+    // Computer allowance is tracked separately and NEVER reduces initialSettlementGapIdr
+    const iusFin = calculateFinancialBreakdown(ius, 'fully_funded', 0);
+    assert.equal(iusFin.computerAllowanceIdr, Math.round(1750 * ius.fxToIdr));
+    assert.equal(iusFin.initialSettlementRelocationGrantIdr, 0);
+    assert.equal(iusFin.initialSettlementGapIdr, Math.round(3100 * ius.fxToIdr));
 
-    const nckuFin = calculateFinancialBreakdown(ncku, 'fully_funded', 0);
-    assert.ok(nckuFin.annualGapIdr > 0 && nckuFin.annualGapIdr <= EMERGENCY_RESERVE_ANNUAL_IDR);
-    assert.equal(nckuFin.statusTier, 'Conditional');
-
-    const ausFin = calculateFinancialBreakdown(aus, 'fully_funded', 0);
-    assert.ok(ausFin.annualGapIdr > EMERGENCY_RESERVE_ANNUAL_IDR);
-    assert.equal(ausFin.statusTier, 'Not Financially Viable');
-
-    // Explicit approved additional funding covering ONLY recurring gap stays Conditional if Year-1 settlement gap remains
+    // Recurring funding alone NEVER solves one-time initial settlement gap
     const ausRecurringOnly = calculateFinancialBreakdown(
       aus,
       'fully_funded',
       0,
       EMERGENCY_RESERVE_ANNUAL_IDR,
-      40_000_000,
+      80_000_000, // huge recurring
+      0, // zero one-time
     );
     assert.equal(ausRecurringOnly.netAnnualGapAfterApprovedIdr, 0);
-    assert.equal(ausRecurringOnly.statusTier, 'Conditional');
+    assert.ok(ausRecurringOnly.netInitialSettlementGapIdr > 0);
+    assert.equal(ausRecurringOnly.passesFundedZeroDeficit, false);
+    assert.notEqual(ausRecurringOnly.statusTier, 'Sustainable (Additional Funding)');
 
-    // Approved additional funding covering recurring + Year-1 settlement unlocks Sustainable (Additional Funding)
-    const ausFullSponsor = calculateFinancialBreakdown(
+    // One-time funding alone NEVER solves recurring annual gap
+    const ausOneTimeOnly = calculateFinancialBreakdown(
       aus,
       'fully_funded',
       0,
       EMERGENCY_RESERVE_ANNUAL_IDR,
+      0,
       60_000_000,
     );
-    assert.equal(ausFullSponsor.netAnnualGapAfterApprovedIdr, 0);
-    assert.equal(ausFullSponsor.statusTier, 'Sustainable (Additional Funding)');
+    assert.equal(ausOneTimeOnly.netInitialSettlementGapIdr, 0);
+    assert.ok(ausOneTimeOnly.netAnnualGapAfterApprovedIdr > 0);
+    assert.equal(ausOneTimeOnly.passesFundedZeroDeficit, false);
 
-    const kitFin = calculateFinancialBreakdown(kit, 'fully_funded', 0);
-    assert.equal(kitFin.statusTier, 'Not Financially Viable');
+    // BOTH dedicated recurring AND dedicated one-time funding unlock Sustainable (Additional Funding)
+    const ausBoth = calculateFinancialBreakdown(
+      aus,
+      'fully_funded',
+      0,
+      EMERGENCY_RESERVE_ANNUAL_IDR,
+      40_000_000,
+      45_000_000,
+    );
+    assert.equal(ausBoth.netAnnualGapAfterApprovedIdr, 0);
+    assert.equal(ausBoth.netInitialSettlementGapIdr, 0);
+    assert.equal(ausBoth.statusTier, 'Sustainable (Additional Funding)');
+
+    // MEXT requires dedicated one-time funding (NOT emergency reserve) to clear ~Rp 10.2M arrival gap
+    const mextBase = calculateFinancialBreakdown(mext, 'fully_funded', 0);
+    assert.equal(mextBase.annualGapIdr, 0);
+    assert.ok(mextBase.initialSettlementGapIdr > 0 && mextBase.initialSettlementGapIdr < EMERGENCY_RESERVE_ANNUAL_IDR);
+    assert.equal(mextBase.statusTier, 'Conditional');
+    assert.equal(mextBase.passesFundedZeroDeficit, false);
+
+    const mextFundedArrival = calculateFinancialBreakdown(
+      mext,
+      'fully_funded',
+      0,
+      EMERGENCY_RESERVE_ANNUAL_IDR,
+      0,
+      11_000_000,
+    );
+    assert.equal(mextFundedArrival.statusTier, 'Sustainable (Additional Funding)');
+    assert.equal(mextFundedArrival.passesFundedZeroDeficit, true);
   });
 
-  it('prevents double-counting tuition/stipend/housing and keeps one-time settlement outside annual recurring', () => {
-    const aus = PROGRAM_EVALUATIONS.find((p) => p.id === 'nus-ise-aus')!;
-    const fin = calculateFinancialBreakdown(aus, 'fully_funded', 0);
-    assert.equal(
-      fin.grossAnnualIdr,
-      fin.tuitionIdr + fin.livingIdr + fin.housingIdr + fin.insuranceVisaMiscIdr,
+  it('prevents emergency reserve (Rp 20 jt/thn) from ever granting primary eligibility', () => {
+    const allBase = evaluatePrograms(
+      PROGRAM_EVALUATIONS,
+      WEIGHT_PRESETS.baseline.weights,
+      'fully_funded',
+      0,
+      false,
+      0,
+      0,
     );
+    assert.equal(allBase.length, 9);
+    // At baseline (no dedicated additional funding), NO program has zero total gap
     assert.equal(
-      fin.coveredAnnualIdr,
-      fin.coveredTuitionAnnualIdr + fin.coveredStipendAnnualIdr + fin.coveredHousingAnnualIdr,
+      allBase.filter((p) => p.eligibleForPrimary).length,
+      0,
+      'No program may be marked eligibleForPrimary using emergency reserve alone',
     );
-    assert.ok(fin.initialSettlementGrossIdr > 0);
-    assert.equal(
-      fin.initialSettlementGapIdr,
-      Math.max(0, fin.initialSettlementGrossIdr - fin.initialSettlementGrantIdr),
+    const ncku = allBase.find((p) => p.id === 'tw-ncku')!;
+    const mext = allBase.find((p) => p.id === 'jp-mext')!;
+    assert.equal(ncku.financial.statusTier, 'Conditional');
+    assert.equal(ncku.eligibleForPrimary, false);
+    assert.equal(mext.financial.statusTier, 'Conditional');
+    assert.equal(mext.eligibleForPrimary, false);
+
+    // Once dedicated one-time funding of Rp 12M is supplied, MEXT becomes eligibleForPrimary!
+    const eligibleWithOneTime = evaluatePrograms(
+      PROGRAM_EVALUATIONS,
+      WEIGHT_PRESETS.baseline.weights,
+      'fully_funded',
+      0,
+      true,
+      0,
+      12_000_000,
     );
+    assert.equal(eligibleWithOneTime.length, 1);
+    assert.equal(eligibleWithOneTime[0].id, 'jp-mext');
   });
 
   it('applies explicit Taiwan MOE tuition cap (NT$80,000/yr) and non-grant tuition in NUS rejected scenario', () => {
@@ -165,7 +243,7 @@ describe('Decision Model & Evidence Integrity Suite', () => {
 
   it('monotonically increases gaps across 0%, +5%, +10%, +15% FX stress scenarios', () => {
     const ncku = PROGRAM_EVALUATIONS.find((p) => p.id === 'tw-ncku')!;
-    const series = calculateFxStressSeries(ncku, 'fully_funded', EMERGENCY_RESERVE_ANNUAL_IDR, 0);
+    const series = calculateFxStressSeries(ncku, 'fully_funded', EMERGENCY_RESERVE_ANNUAL_IDR, 0, 0);
     assert.deepEqual(
       series.map((s) => s.shockPct),
       [0, 5, 10, 15],
@@ -177,40 +255,15 @@ describe('Decision Model & Evidence Integrity Suite', () => {
     assert.equal(series[3].statusTier, 'Not Financially Viable');
   });
 
-  it('sorts evaluated programs descending, enforces hard constraints, and keeps confidence separate', () => {
-    const all = evaluatePrograms(
-      PROGRAM_EVALUATIONS,
-      WEIGHT_PRESETS.baseline.weights,
-      'fully_funded',
-      0,
-      false,
-    );
-    assert.equal(all.length, 8);
-    for (let i = 1; i < all.length; i++) {
-      assert.ok(all[i - 1].weightedScore >= all[i].weightedScore);
-    }
-    const eligibleOnly = evaluatePrograms(
-      PROGRAM_EVALUATIONS,
-      WEIGHT_PRESETS.baseline.weights,
-      'fully_funded',
-      0,
-      true,
-    );
-    assert.ok(eligibleOnly.every((e) => e.eligibleForPrimary));
-    assert.equal(eligibleOnly[0].id, 'jp-mext');
-
-    const conf = summarizeConfidence(all[0].evidence);
-    assert.equal(conf.high + conf.medium + conf.low, CRITERION_KEYS.length);
-  });
-
-  it('runs deterministic sensitivity analysis tracking both unfiltered and eligible-only winners', () => {
-    const sens = runSensitivityAnalysis(PROGRAM_EVALUATIONS);
+  it('runs deterministic sensitivity analysis tracking both unfiltered and strict eligible-only winners', () => {
+    const sensBase = runSensitivityAnalysis(PROGRAM_EVALUATIONS, 0, 0);
     for (const preset of ['baseline', 'funding_first', 'career_first', 'academic_first'] as const) {
-      assert.equal(sens[preset].ordered.length, 8);
-      assert.equal(sens[preset].topEligibleId, 'jp-mext');
+      assert.equal(sensBase[preset].ordered.length, 9);
+      assert.equal(sensBase[preset].topEligibleId, null);
     }
-    assert.equal(sens.baseline.topId, 'jp-mext');
-    assert.equal(sens.academic_first.topId, 'nus-ise-aus');
+    const sensWithArrival = runSensitivityAnalysis(PROGRAM_EVALUATIONS, 0, 12_000_000);
+    assert.equal(sensWithArrival.baseline.topEligibleId, 'jp-mext');
+    assert.equal(sensWithArrival.academic_first.topId, 'nus-ise-ius');
   });
 
   it('maintains 100% source traceability across citations, audit rows, rubrics, and research portfolio', () => {
@@ -219,6 +272,8 @@ describe('Decision Model & Evidence Integrity Suite', () => {
       assert.ok(SCORING_RUBRICS[key].length >= 4, `Rubric missing for ${key}`);
     }
     for (const p of PROGRAM_EVALUATIONS) {
+      assert.ok(p.admissionCompetitiveness);
+      assert.ok(p.admissionProbabilityNote.length > 10);
       for (const key of CRITERION_KEYS) {
         const rec = p.evidence[key];
         assert.ok(rec.justification.length > 10);
@@ -227,6 +282,8 @@ describe('Decision Model & Evidence Integrity Suite', () => {
           assert.ok(validIds.has(sid), `Missing citation ${sid} in ${p.id}.${key}`);
         }
       }
+      const conf = summarizeConfidence(p.evidence);
+      assert.equal(conf.high + conf.medium + conf.low, CRITERION_KEYS.length);
     }
     for (const row of CONFLICT_AUDIT) {
       assert.ok(validIds.has(row.sourceId), `Missing citation ${row.sourceId} in audit ${row.id}`);

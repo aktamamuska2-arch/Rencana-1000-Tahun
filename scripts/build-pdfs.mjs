@@ -50,6 +50,10 @@ const evalsFull = evaluatePrograms(PROGRAM_EVALUATIONS, WEIGHT_PRESETS.baseline.
 const evalsPartial = evaluatePrograms(PROGRAM_EVALUATIONS, WEIGHT_PRESETS.baseline.weights, 'partially_funded', 0, false);
 const evalsRejected = evaluatePrograms(PROGRAM_EVALUATIONS, WEIGHT_PRESETS.baseline.weights, 'scholarship_rejected', 0, false);
 const sens = runSensitivityAnalysis(PROGRAM_EVALUATIONS);
+const sgCountry = COUNTRIES.find((c) => c.id === 'sg');
+const sgMacroAvg = sgCountry
+  ? (Object.values(sgCountry.scores).reduce((a, b) => a + b, 0) / Object.values(sgCountry.scores).length).toFixed(2).replace('.', ',')
+  : '—';
 
 const baseCss = (accent, accentSoft, docLabel) => `
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
@@ -414,19 +418,20 @@ function svgWeightedBarChart(evals, accent) {
   const h = evals.length * 28 + 28;
   return `
   <svg viewBox="0 0 700 ${h}" width="100%" xmlns="http://www.w3.org/2000/svg">
-    <text x="0" y="12" font-family="IBM Plex Mono, monospace" font-size="7.1" fill="#57534E">Skor Total Berbobot (Skala 0–10, Baseline) · Hijau = #1 Layak Kendala · Merah Karat = Defisit</text>
+    <text x="0" y="12" font-family="IBM Plex Mono, monospace" font-size="7.0" fill="#57534E">Skor Daya Tarik Strategis (0–10, ≠ Peluang Diterima) · Hijau = Layak · Amber = Bersyarat · Merah = Defisit</text>
     ${evals.map((e, idx) => {
       const y = 22 + idx * 28;
       const w = (e.weightedScore / 10) * 410;
-      const barColor = e.eligibleForPrimary && e.rankAmongEligible === 1 ? accent : e.eligibleForPrimary ? '#1E3A5F' : e.financial.statusTier === 'Conditional' ? '#B45309' : '#9A3412';
-      const label = e.eligibleForPrimary ? 'LAYAK·SYARAT' : 'DEFISIT';
+      const barColor = e.eligibleForPrimary && e.rankAmongEligible === 1 ? accent : e.eligibleForPrimary ? '#1E3A5F' : e.financial.statusTier === 'Conditional' ? '#D97706' : '#9A3412';
+      const label = e.eligibleForPrimary ? 'LAYAK' : e.financial.statusTier === 'Conditional' ? 'BERSYARAT' : 'DEFISIT';
+      const textColor = e.eligibleForPrimary ? '#16423C' : e.financial.statusTier === 'Conditional' ? '#B45309' : '#9A3412';
       return `
         <text x="0" y="${y + 12}" font-family="IBM Plex Mono, monospace" font-size="7.3" font-weight="600" fill="#78716C">#${e.rank}</text>
         <text x="24" y="${y + 12}" font-family="Plus Jakarta Sans, sans-serif" font-size="7.6" font-weight="600" fill="#141413">${esc(e.university)}</text>
         <rect x="172" y="${y + 2}" width="410" height="13.5" fill="#EFECE6" rx="2"/>
         <rect x="172" y="${y + 2}" width="${w}" height="13.5" fill="${barColor}" rx="2"/>
         <text x="590" y="${y + 12}" font-family="IBM Plex Mono, monospace" font-size="7.6" font-weight="600" fill="#141413">${e.weightedScore.toFixed(2)}</text>
-        <text x="692" y="${y + 11.5}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="6.1" font-weight="600" fill="${e.eligibleForPrimary ? '#16423C' : '#9A3412'}">${label}</text>
+        <text x="692" y="${y + 11.5}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="6.1" font-weight="600" fill="${textColor}">${label}</text>
       `;
     }).join('')}
   </svg>`;
@@ -474,6 +479,7 @@ function svgSensitivitySlope(sensData) {
   const presetLabels = ['Baseline', 'Funding-First', 'Career-First', 'Academic-Fit'];
   const tracked = [
     { id: 'jp-mext', label: 'Jepang MEXT', color: '#16423C' },
+    { id: 'nus-ise-ius', label: 'NUS (IUS)', color: '#0E7490' },
     { id: 'nus-ise-aus', label: 'NUS (AUS)', color: '#1E3A5F' },
     { id: 'nus-ise-st', label: 'NUS (S&T)', color: '#0F766E' },
     { id: 'tw-ncku', label: 'NCKU Taiwan', color: '#B45309' },
@@ -499,7 +505,7 @@ function svgSensitivitySlope(sensData) {
     })
     .sort((a, b) => a.labelY - b.labelY);
   for (let i = 1; i < items.length; i++) {
-    if (items[i].labelY - items[i - 1].labelY < 14) items[i].labelY = items[i - 1].labelY + 14;
+    if (items[i].labelY - items[i - 1].labelY < 16.5) items[i].labelY = items[i - 1].labelY + 16.5;
   }
   return `
   <svg viewBox="0 0 700 212" width="100%" xmlns="http://www.w3.org/2000/svg">
@@ -577,7 +583,7 @@ const vol1Html = `<!doctype html>
     </div>
     <div class="card-accent" style="margin-bottom: 12px;">
       <p class="card-title">Catatan Transparansi Audit P0 (Per ${RESEARCH_ACCESS_DATE})</p>
-      <p style="margin-bottom:0;">Ketiga dokumen awal siswa (<code>P01</code> umum.pdf, <code>P02</code> NUS.pdf, <code>P03</code> NTU.pdf) telah diaudit terhadap <strong>${officialCitationCount} sumber resmi Tier 1 &amp; 2</strong>. Koreksi utama meliputi: <strong>NUS S&amp;T bond 6 tahun</strong> (bukan 3 tahun; overlap 3 thn MOE TG perlu konfirmasi tertulis), <strong>tidak ada beasiswa yang menjamin pekerjaan</strong>, pemisahan tegas <strong>cadangan darurat Rp 20 jt/thn dari pendapatan</strong>, serta pemulihan metodologi riset jujur pada Volume 02.</p>
+      <p style="margin-bottom:0;">Ketiga dokumen awal siswa (<code>P01</code> umum.pdf, <code>P02</code> NUS.pdf, <code>P03</code> NTU.pdf) telah diaudit terhadap <strong>${officialCitationCount} sumber resmi Tier 1 &amp; 2</strong> (register <strong>A1–A${totalAuditCount}</strong>). Koreksi utama meliputi: <strong>NUS IUS/AUS/S&amp;T dipisahkan</strong> (S&amp;T bond 6 tahun, overlap MOE TG perlu konfirmasi tertulis), <strong>tunjangan laptop ≠ kas relokasi</strong>, <strong>tidak ada beasiswa yang menjamin pekerjaan</strong>, <strong>cadangan darurat Rp 20 jt/thn tidak pernah menutup defisit rutin maupun awal</strong> (A15), amandemen <strong>Taiwan Foreign Talent Act 2026</strong> (ARC kerja terbuka 2 tahun), diskrepansi biaya KAIST (A13), dan kalender <strong>MEXT FY2028 vs FY2029</strong> (A14).</p>
     </div>
     <div style="margin: 12px 0;">
       ${[
@@ -709,7 +715,7 @@ const vol1Html = `<!doctype html>
     </div>
     <div class="two-col" style="margin-bottom:7px;">
       <div class="card-alert" style="font-size:7.2pt;">
-        <strong>Koreksi P0 NUS S&amp;T (A4 &amp; A10):</strong> S&amp;T mewajibkan <strong>bond 6 tahun</strong> di perusahaan terdaftar SG + MOE TG (overlap 3 thn MOE TG perlu konfirmasi tertulis). NUS AUS tidak memiliki bond beasiswa terpisah (hanya 3 thn MOE TG). Keduanya <strong>tidak menjamin pekerjaan</strong>.
+        <strong>Koreksi P0 NUS IUS/AUS/S&amp;T (A4, A10 &amp; A15):</strong> S&amp;T mewajibkan <strong>bond 6 tahun</strong> di perusahaan terdaftar SG + MOE TG (overlap perlu konfirmasi tertulis). <strong>NUS IUS</strong> &amp; <strong>AUS</strong> tidak memiliki bond beasiswa terpisah (hanya 3 thn MOE TG). Tunjangan laptop S$1.750 dicatat terpisah dan bukan kas relokasi. Ketiganya <strong>tidak menjamin pekerjaan</strong>.
       </div>
       <div class="card-alert" style="font-size:7.2pt;">
         <strong>Konflik Yuridis RI (A9):</strong> <em>BIM</em> &amp; <em>Beasiswa Garuda S1</em> mewajibkan kembali ke Indonesia pasca-lulus (panduan Garuda: 2× masa studi + penyesuaian), bertentangan dengan target bekerja langsung di luar negeri.
@@ -780,9 +786,10 @@ const vol1Html = `<!doctype html>
         }).join('')}
       </tbody>
     </table>
+    <p class="small" style="margin-top:-4px;">Catatan: Kolom <strong>Awal (1×)</strong> mengecualikan tunjangan laptop/komputer (mis. S$1.750 pada NUS/NTU dicatat terpisah dan tidak mengurangi biaya kedatangan).</p>
     <div class="card-alert">
-      <p class="card-title">Temuan Utama Setelah Pemisahan Dana Darurat</p>
-      <p style="margin:0;">Di bawah skenario penuh, <strong>hanya Jepang MEXT Gakubu</strong> yang mencatat defisit rutin <strong>Rp 0/thn</strong> (namun tetap memerlukan buffer kedatangan satu kali ±Rp 10,2 jt di luar tiket). NUS AUS (±Rp 35,4 jt/thn) dan NUS S&amp;T (±Rp 23,5 jt/thn) keduanya defisit pada asrama standar S$4.500/thn.</p>
+      <p class="card-title">Temuan Utama Setelah Pemisahan Dana Darurat &amp; Biaya Awal</p>
+      <p style="margin:0;">Di bawah skenario penuh tanpa dana tambahan (0 rutin / 0 awal), <strong>0 dari ${evalsFull.length} jalur</strong> lulus nol defisit total. <strong>Jepang MEXT Gakubu</strong> adalah satu-satunya jalur dengan defisit rutin <strong>Rp 0/thn</strong>, namun tetap memerlukan dana kedatangan satu kali <strong>Rp 10,2 jt</strong> di luar tiket. Di Singapura, <strong>NUS IUS</strong> (±Rp 7,1 jt/thn), <strong>NUS S&amp;T</strong> (±Rp 23,5 jt/thn), dan <strong>NUS AUS</strong> (±Rp 35,4 jt/thn) semuanya defisit pada asrama standar.</p>
     </div>
   </section>
 
@@ -849,7 +856,7 @@ const vol1Html = `<!doctype html>
       </table>
       <div class="callout" style="margin-top:8px;">
         <div class="callout-title">Pembacaan Penting Matriks Makro 10D</div>
-        <p style="margin:0;font-size:7.6pt;">Skor rata-rata makro menempatkan Singapura di posisi puncak (<strong>8,40</strong>) karena kekuatan bahasa Inggris, ekosistem industri, dan kurikulum. Namun keputusan akhir <em>tidak</em> memakai rata-rata makro tanpa filter — <strong>Volume 02</strong> menguji setiap jalur program terhadap kendala keras finansial, bond 6 tahun NUS S&amp;T, dan durasi riil.</p>
+        <p style="margin:0;font-size:7.6pt;">Skor rata-rata makro menempatkan Singapura di posisi puncak (<strong>${sgMacroAvg}</strong>) karena kekuatan bahasa Inggris, ekosistem industri, dan kurikulum. Namun keputusan akhir <em>tidak</em> memakai rata-rata makro tanpa filter — <strong>Volume 02</strong> menguji setiap jalur program terhadap kendala keras finansial, bond 6 tahun NUS S&amp;T, dan durasi riil.</p>
       </div>
     </div>
   </section>
@@ -886,7 +893,7 @@ const vol1Html = `<!doctype html>
       <p class="chapter-deck">Kesimpulan lintas negara dan seluruh rujukan Tier 1, Tier 2, serta dokumen awal siswa.</p>
     </div>
     <div class="card-accent" style="margin-bottom:8px;">
-      <p style="margin:0;"><strong>Kesimpulan Makro:</strong> <strong>Jepang MEXT Gakubu</strong> unggul mutlak dalam keberlanjutan finansial (defisit rutin Rp 0/thn &amp; 0 thn bond). <strong>Singapura (NUS ISE)</strong> unggul dalam akademik berbahasa Inggris tetapi bersifat bersyarat (defisit asrama standar + bond 6 thn pada S&amp;T yang perlu konfirmasi tertulis + EP 2027 S$6.000 tanpa jaminan kerja). <strong>Taiwan MOE</strong> menawarkan akses kerja terbuka namun bersyarat. <strong>Jerman S1</strong> ditolak kendala finansial keras.</p>
+      <p style="margin:0;"><strong>Kesimpulan Makro:</strong> <strong>Jepang MEXT Gakubu</strong> (siklus primer FY2029 bagi lulusan pertengahan 2028; cek pengecualian FY2028) unggul mutlak dalam keberlanjutan rutin (<strong>Rp 0/thn</strong> &amp; 0 thn bond), tetapi tetap memerlukan dana awal satu kali <strong>Rp 10,2 jt</strong>. <strong>Singapura (NUS ISE — IUS/AUS/S&amp;T)</strong> unggul akademik namun bersyarat (defisit rutin &amp; awal; laptop S$1.750 ≠ kas relokasi; bond 6 thn pada S&amp;T perlu konfirmasi tertulis; EP 2027 S$6.000 tanpa jaminan kerja). <strong>Taiwan MOE</strong> kini ditopang amandemen Foreign Talent Act 2026 (2 thn open-work ARC) tetapi kuliah NCKU IIM bermuatan Mandarin &amp; defisit rutin Rp 17,6 jt/thn. <strong>Jerman S1</strong> ditolak kendala finansial keras.</p>
     </div>
     <table style="font-size:6.2pt;">
       <thead><tr><th style="width:5%">ID</th><th style="width:9%">Peran</th><th style="width:22%">Institusi</th><th style="width:27%">Judul</th><th style="width:37%">URL / Berkas &amp; Status</th></tr></thead>
@@ -917,15 +924,15 @@ const vol2Html = `<!doctype html>
     <div class="cover-title-block">
       <div class="cover-kicker">Edisi Audit Berbasis Bukti · Desember 2026</div>
       <h1 class="cover-title">The Optimal Undergraduate Pathway 2028</h1>
-      <p class="cover-subtitle">Evaluasi ${PROGRAM_EVALUATIONS.length} Jalur Program (Memisahkan NUS AUS 3 Thn vs. S&amp;T 6 Thn), Portofolio Riset Jujur 9 Bagian, Uji Kurs +5%/+10%/+15%, dan Rubrik Penilaian 8 Kriteria.</p>
+      <p class="cover-subtitle">Evaluasi ${PROGRAM_EVALUATIONS.length} Jalur Program (Memisahkan NUS IUS / AUS 3 Thn vs. S&amp;T 6 Thn), Portofolio Riset Jujur 9 Bagian, Uji Kurs +5%/+10%/+15%, dan Rubrik Penilaian 8 Kriteria.</p>
       <div class="cover-rule"></div>
       <div class="card-accent" style="max-width:152mm; background:#FFFFFF;">
         <div class="cover-meta-label" style="color:#16423C;">Tesis Keputusan Resmi Setelah Audit</div>
         <p style="font-size:9.2pt; margin:4px 0 0 0;">
-          <strong>Primary Pathway:</strong> Jepang — MEXT Gakubu (5 thn, 0 thn bond, <strong>Rp 0 defisit rutin</strong>).<br/>
-          <strong>Secondary (Bersyarat):</strong> NUS B.Eng. ISE — AUS (3 thn MOE TG) vs. S&amp;T (<strong>6 thn bond</strong>, perlu konfirmasi tertulis).<br/>
-          <strong>Contingency:</strong> NCKU Taiwan MOE atau PTN Top Indonesia (UI/ITB/UGM).<br/>
-          <strong>Ditolak:</strong> KIT Jerman, BME Hungaria &amp; KAIST tanpa sponsor eksternal.
+          <strong>Primary Pathway:</strong> Jepang — MEXT Gakubu (5 thn, 0 thn bond, <strong>Rp 0 rutin</strong>; tetap butuh <strong>Rp 10,2 jt awal 1×</strong>; siklus primer FY2029).<br/>
+          <strong>Secondary (Bersyarat):</strong> NUS B.Eng. ISE — <strong>IUS</strong> / <strong>AUS</strong> (3 thn MOE TG) vs. <strong>S&amp;T</strong> (<strong>6 thn bond</strong>, perlu konfirmasi tertulis).<br/>
+          <strong>Contingency:</strong> NCKU Taiwan MOE (2 thn open-work ARC per 2026, tapi kuliah Mandarin) atau PTN Top Indonesia (UI/ITB/UGM).<br/>
+          <strong>Ditolak Mandiri:</strong> KIT Jerman, BME Hungaria &amp; KAIST tanpa sponsor eksternal.
         </p>
       </div>
     </div>
@@ -957,14 +964,14 @@ const vol2Html = `<!doctype html>
       ${[
         ['01', 'Profil Keputusan Pribadi', 'Kendala keras vs. preferensi; pemisahan buffer darurat'],
         ['02', 'Audit Integritas Riset (9 Bagian)', 'Eco-paving, OPSI sosiologi & NATO tanpa klaim fiktif'],
-        ['03', `Perbandingan ${PROGRAM_EVALUATIONS.length} Jalur Program`, 'Memisahkan NUS ISE AUS 3 thn vs S&T 6 thn + durasi riil'],
+        ['03', `Perbandingan ${PROGRAM_EVALUATIONS.length} Jalur Program`, 'Memisahkan NUS IUS / AUS 3 thn vs S&T 6 thn + durasi riil'],
         ['04', 'Strategi Portofolio Beasiswa', 'Lapis utama, sekunder bersyarat & ditolak'],
-        ['05', 'Uji Stres Kurs (+5%/+10%/+15%)', 'Kumulatif berdasar durasi riil + biaya kedatangan satu kali'],
-        ['06', 'Realitas Karier & Hambatan Visa', 'EP 2027 S$6.000 & tidak adanya jaminan kerja'],
-        ['07', 'Rubrik 8 Kriteria & Sensitivitas', 'Transparansi skor, keyakinan bukti & 4 preset'],
+        ['05', 'Uji Stres Kurs (+5%/+10%/+15%)', 'Jadwal per tahun + biaya kedatangan satu kali (≠ laptop)'],
+        ['06', 'Realitas Karier & Hambatan Visa', 'EP 2027 S$6.000, Taiwan 2026 & tanpa jaminan kerja'],
+        ['07', 'Rubrik 8 Kriteria & Sensitivitas', 'Skor ≠ peluang admisi, keyakinan bukti & 4 preset'],
         ['08', 'Rekomendasi Strategis Resmi', 'Primary, Secondary, Contingency & Rejected'],
         ['09', 'Cetak Biru Eksekusi Pribadi', 'Roadmap 2026–2028 & playbook jujur NUS/NTU'],
-        ['10', '7 Pertanyaan & Audit A1–A12', 'Daftar uji akhir, koreksi P0 & referensi'],
+        ['10', `7 Pertanyaan & Audit A1–A${totalAuditCount}`, 'Daftar uji akhir, koreksi P0 & referensi'],
       ].map(([n, t, d]) => `<div class="toc-item"><span><span class="toc-num">${n}</span><strong>${t}</strong></span><span class="small">${d}</span></div>`).join('')}
     </div>
   </section>
@@ -1011,7 +1018,7 @@ const vol2Html = `<!doctype html>
     <div class="chapter-header">
       <div class="chapter-num">Bab 03 &amp; Bab 04</div>
       <h2 class="chapter-title">Perbandingan ${PROGRAM_EVALUATIONS.length} Jalur Program &amp; Portofolio Beasiswa</h2>
-      <p class="chapter-deck">NUS ISE dipisah tegas antara AUS (3 thn MOE TG) dan S&amp;T (6 thn bond + wajib konfirmasi tertulis).</p>
+      <p class="chapter-deck">NUS ISE dipisah tegas antara IUS, AUS (3 thn MOE TG), dan S&amp;T (6 thn bond + wajib konfirmasi tertulis). Tunjangan laptop dipisahkan dari kas kedatangan.</p>
     </div>
     <table style="font-size:6.9pt;">
       <thead>
@@ -1019,7 +1026,7 @@ const vol2Html = `<!doctype html>
           <th style="width:4%">#</th>
           <th style="width:24%">Kampus, Program &amp; Durasi</th>
           <th style="width:8%">Bond</th>
-          <th class="num" style="width:8%">Skor</th>
+          <th class="num" style="width:8%">Skor*</th>
           <th class="num" style="width:12%">Rutin/Thn</th>
           <th class="num" style="width:11%">Awal (1×)</th>
           <th class="num" style="width:13%">Total Durasi</th>
@@ -1029,28 +1036,29 @@ const vol2Html = `<!doctype html>
       <tbody>
         ${evalsFull.map((item) => {
           const cls = item.financial.statusTier === 'Sustainable' ? 'status-good' : item.financial.statusTier === 'Conditional' ? 'status-amber' : 'status-warn';
+          const eligText = item.eligibleForPrimary ? 'Layak Primer' : item.financial.statusTier === 'Conditional' ? 'Bersyarat' : 'Defisit';
           return `<tr>
             <td class="mono">${item.rank}</td>
-            <td><strong>${esc(item.university)}</strong><br><span class="small">${esc(item.program)} · ${item.financial.totalYears} thn (${esc(item.duration.durationNote)})</span></td>
+            <td><strong>${esc(item.university)}</strong><br><span class="small">${esc(item.program)} · ${item.financial.totalYears} thn (${esc(item.duration.durationNote)}) · Admisi: ${esc(item.admissionCompetitiveness)}</span></td>
             <td class="mono ${item.bondYears >= 6 ? 'status-warn' : item.bondYears === 0 ? 'status-good' : ''}">${item.bondYears} thn${item.requiresWrittenConfirmation ? '*' : ''}</td>
             <td class="num"><strong>${item.weightedScore.toFixed(2)}</strong></td>
-            <td class="num ${cls}">${formatIdrMillions(item.financial.annualGapIdr)}</td>
-            <td class="num">${formatIdrMillions(item.financial.initialSettlementGapIdr)}</td>
-            <td class="num">${formatIdrMillions(item.financial.cumulativeTotalGapIdr)}</td>
-            <td><span class="${cls}">${esc(item.financial.statusLabel)}</span><br><span class="small">Yakin: ${item.confidenceSummary.overall} · ${item.eligibleForPrimary ? 'Layak Primer' : 'Defisit'}</span></td>
+            <td class="num ${cls}">${formatIdrMillions(item.financial.netAnnualGapAfterApprovedIdr)}</td>
+            <td class="num">${formatIdrMillions(item.financial.netInitialSettlementGapIdr)}</td>
+            <td class="num">${formatIdrMillions(item.financial.cumulativeNetTotalGapIdr)}</td>
+            <td><span class="${cls}">${esc(item.financial.statusLabel)}</span><br><span class="small">Yakin: ${item.confidenceSummary.overall} · ${eligText}</span></td>
           </tr>`;
         }).join('')}
       </tbody>
     </table>
-    <p class="small">*Tanda bintang menandakan kewajiban <strong>konfirmasi tertulis</strong> sebelum menerima tawaran: NUS S&amp;T terkait overlap kontrak bond 6 tahun vs. 3 tahun MOE Tuition Grant (A10), dan BME Budapest terkait ketentuan terbaru panggilan Stipendium Hungaricum 2028 melalui Kemdiktisaintek. NTU dievaluasi pada <em>B.Eng. Mechanical Engineering (Systems Spec.)</em> karena tidak memiliki S1 mandiri ISE (Audit A2).</p>
+    <p class="small">*Skor adalah daya tarik strategis berbobot (bukan peluang diterima). Tanda bintang pada bond menandakan kewajiban <strong>konfirmasi tertulis</strong> sebelum menerima tawaran (NUS S&amp;T vs. MOE TG di A10; Stipendium Hungaricum 2028 via Kemdiktisaintek). Tunjangan laptop/komputer (S$1.750 pada NUS/NTU) <strong>tidak</strong> mengurangi biaya kedatangan. NTU dievaluasi pada <em>B.Eng. Mechanical Engineering (Systems Spec.)</em> karena tidak memiliki S1 mandiri ISE (Audit A2).</p>
     <div class="three-col">
       <div class="card-accent">
         <div class="card-title">Lapis 1 · Utama (Rp 0 Rutin)</div>
-        <p class="small" style="margin:0;"><strong>MEXT Gakubu (5 thn)</strong> — satu-satunya jalur defisit rutin Rp 0/thn &amp; bebas bond. Tetap butuh buffer awal ±Rp 10,2 jt.</p>
+        <p class="small" style="margin:0;"><strong>MEXT Gakubu (5 thn)</strong> — satu-satunya Rp 0/thn rutin &amp; bebas bond, namun tetap butuh <strong>Rp 10,2 jt dana awal 1×</strong> sebelum layak penuh.</p>
       </div>
       <div class="card">
         <div class="card-title">Lapis 2 · Sekunder (Bersyarat)</div>
-        <p class="small" style="margin:0;"><strong>NUS AUS / S&amp;T &amp; NCKU</strong> — unggul akademik tetapi seluruhnya mengandung celah biaya rutin nyata tanpa dana tambahan.</p>
+        <p class="small" style="margin:0;"><strong>NUS IUS / AUS / S&amp;T &amp; NCKU</strong> — unggul akademik tetapi seluruhnya mengandung celah biaya rutin &amp; awal nyata tanpa dana tambahan.</p>
       </div>
       <div class="card-alert">
         <div class="card-title">Lapis 3 · Ditolak Mandiri</div>
@@ -1116,27 +1124,30 @@ const vol2Html = `<!doctype html>
           <th style="width:17%">Program</th>
           ${CRITERION_KEYS.map((k) => `<th class="num" style="width:6.4%">${esc(CRITERION_LABELS[k].split(' ')[0])}<br><span style="font-weight:400;">${WEIGHT_PRESETS.baseline.weights[k]}%</span></th>`).join('')}
           <th class="num" style="width:7.5%">Skor</th>
-          <th style="width:10%">Layak</th>
+          <th style="width:10%">Status</th>
           <th style="width:9.5%">Yakin</th>
         </tr>
       </thead>
       <tbody>
-        ${evalsFull.map((e) => `
+        ${evalsFull.map((e) => {
+          const stCls = e.eligibleForPrimary ? 'status-good' : e.financial.statusTier === 'Conditional' ? 'status-amber' : 'status-warn';
+          const stLbl = e.eligibleForPrimary ? 'Layak' : e.financial.statusTier === 'Conditional' ? 'Bersyarat' : 'Defisit';
+          return `
           <tr>
             <td class="mono">${e.rank}</td>
             <td><strong>${esc(e.university)}</strong></td>
             ${CRITERION_KEYS.map((k) => `<td class="num">${e.scores[k].toFixed(1)}</td>`).join('')}
             <td class="num"><strong>${e.weightedScore.toFixed(2)}</strong></td>
-            <td class="${e.eligibleForPrimary ? 'status-good' : 'status-warn'}">${e.eligibleForPrimary ? 'Layak' : 'Defisit'}</td>
+            <td class="${stCls}">${stLbl}</td>
             <td>${esc(e.confidenceSummary.overall)}</td>
-          </tr>
-        `).join('')}
+          </tr>`;
+        }).join('')}
       </tbody>
     </table>
     <div class="figure">
-      <div class="small" style="margin-bottom:3px;"><strong>Gambar 7.2</strong> — Sensitivitas Lintas 4 Preset (Memisahkan NUS AUS vs. S&amp;T)</div>
+      <div class="small" style="margin-bottom:3px;"><strong>Gambar 7.2</strong> — Sensitivitas Lintas 4 Preset (Memisahkan NUS IUS, AUS &amp; S&amp;T)</div>
       ${svgSensitivitySlope(sens)}
-      <div class="figure-caption">Baseline: #1 ${sens.baseline.topName.split(' — ')[0]} (${sens.baseline.topScore.toFixed(2)}). Career-First: #1 tanpa filter ${sens.career_first.topName.split(' — ')[0]} (${sens.career_first.topScore.toFixed(2)}), namun #1 layak kendala tetap <strong>${sens.career_first.topEligibleName.split(' — ')[0]} (${sens.career_first.topEligibleScore?.toFixed(2)})</strong>. Academic-Fit: #1 tanpa filter ${sens.academic_first.topName.split(' — ')[0]} (${sens.academic_first.topScore.toFixed(2)}), #1 layak tetap <strong>${sens.academic_first.topEligibleName.split(' — ')[0]} (${sens.academic_first.topEligibleScore?.toFixed(2)})</strong>.</div>
+      <div class="figure-caption">Baseline: #1 ${sens.baseline.topName.split(' — ')[0]} (${sens.baseline.topScore.toFixed(2)}). Career-First: #1 tanpa filter ${sens.career_first.topName.split(' — ')[0]} (${sens.career_first.topScore.toFixed(2)}). Academic-Fit: #1 tanpa filter ${sens.academic_first.topName.split(' — ')[0]} (${sens.academic_first.topScore.toFixed(2)}). Pada dana tambahan Rp 0 rutin &amp; Rp 0 awal, <strong>tidak ada jalur layak nol defisit total</strong> (${sens.baseline.topEligibleScore !== null ? sens.baseline.topEligibleName.split(' — ')[0] + ' ' + sens.baseline.topEligibleScore.toFixed(2) : '0 layak'}); dengan dana awal ≥Rp 10,2 jt, MEXT Gakubu menjadi #1 layak di seluruh preset.</div>
     </div>
   </section>
 
@@ -1259,16 +1270,21 @@ function resolvePlaywright() {
 async function exportPdfs() {
   const pw = resolvePlaywright();
   if (!pw) {
-    console.warn('WARNING: playwright-core not found. HTML sources were generated, but PDF export was skipped.');
+    console.error(
+      'ERROR: playwright-core not found. HTML sources were generated, but PDF export was skipped. ' +
+      'Install playwright-core and Chromium (e.g. `npm i -D playwright-core && npx playwright-core install chromium`) ' +
+      'or set PLAYWRIGHT_EXECUTABLE_PATH to a Chromium binary.'
+    );
     process.exitCode = 1;
     return;
   }
 
   const candidateExecs = [
+    process.env.PLAYWRIGHT_EXECUTABLE_PATH,
     '/ms-playwright/chrome-headless-shell-linux64/chrome-headless-shell',
     '/ms-playwright/chrome-headless-shell-linux64',
     '/ms-playwright/chromium_headless_shell-1247/chrome-headless-shell-linux64/chrome-headless-shell',
-  ];
+  ].filter(Boolean);
   const executablePath = candidateExecs.find((p) => existsSync(p) && statSync(p).isFile());
   const browser = await pw.chromium.launch({
     headless: true,

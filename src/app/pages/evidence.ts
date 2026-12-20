@@ -38,9 +38,10 @@ type TierFilter = 'Semua' | 'Tier 1' | 'Tier 2' | 'Dokumen Awal Siswa';
           <div class="min-w-0 text-sm leading-relaxed text-[#1E3A36]">
             <strong class="font-semibold text-[#141413]">3 Dokumen Awal Terlampir &amp; Diaudit Silang (P01–P03):</strong>
             Ketiga PDF awal telah diaudit terhadap <strong>{{ officialCount }} sumber resmi Tier 1 &amp; 2</strong>
-            per <strong>{{ accessDate }}</strong>. Koreksi P0 paling penting — bond 6 tahun NUS S&amp;T (A4),
+            per <strong>{{ accessDate }}</strong>. Koreksi kritis — bond 6 tahun NUS S&amp;T (A4),
             pemulihan metodologi jujur riset OPSI/eco-paving/NATO (A8), konfirmasi tertulis overlap bond 6 thn vs 3 thn
-            MOE TG (A10), serta pemisahan cadangan darurat Rp 20 jt/thn &amp; durasi riil (A11) — diterapkan langsung
+            MOE TG (A10), diskrepansi biaya kuliah KAIST (A13), realitas jadwal MEXT FY2028 vs FY2029 (A14), serta
+            penambahan NUS IUS, pemisahan tunjangan laptop, &amp; larangan cadangan darurat (A15) — diterapkan langsung
             pada model keputusan dan kedua PDF.
             <div class="mt-4 flex flex-wrap gap-2.5">
               @for (doc of preliminaryDocs; track doc.id) {

@@ -154,8 +154,8 @@ import {
                 Optimal Undergraduate Pathway 2028
               </h3>
               <p class="mt-3 text-sm leading-relaxed text-[#57534E]">
-                Evaluasi {{ programCount }} jalur program (memisahkan NUS AUS 3 thn vs. S&amp;T 6 thn),
-                portofolio riset 9 bagian tanpa klaim fiktif, uji stres kurs (+5%/+10%/+15%), durasi riil,
+                Evaluasi {{ programCount }} jalur program (memisahkan NUS IUS, AUS 3 thn, &amp; S&amp;T 6 thn),
+                portofolio riset 9 bagian tanpa klaim fiktif, jadwal finansial per tahun, uji stres kurs (+5%/+10%/+15%),
                 rubrik skor 8 kriteria, dan audit A1–A{{ auditCount }}.
               </p>
 
@@ -205,7 +205,7 @@ import {
         <div class="py-7 md:border-r md:border-[#E2DDD3] md:px-6">
           <div class="font-serif-display text-4xl font-semibold text-[#141413] tabular-nums">{{ programCount }}</div>
           <div class="mt-1 font-mono text-[11px] uppercase tracking-[0.12em] text-[#78716C]">Jalur Program</div>
-          <div class="mt-0.5 font-mono text-[10px] text-[#78716C]">NUS AUS &amp; S&amp;T terpisah</div>
+          <div class="mt-0.5 font-mono text-[10px] text-[#78716C]">NUS IUS / AUS / S&amp;T terpisah</div>
         </div>
         <div class="border-t border-[#E2DDD3] py-7 pr-6 md:border-t-0 md:border-r md:px-6">
           <div class="font-serif-display text-4xl font-semibold text-[#141413] tabular-nums">{{ scholarshipCount }}</div>
@@ -226,13 +226,13 @@ import {
               Ringkasan Model Baseline (Setelah Audit)
             </p>
             <h2 class="mt-2 font-serif-display text-3xl font-semibold leading-tight text-[#141413]">
-              Hanya Jepang MEXT yang mencatat defisit rutin Rp 0
+              Belum ada jalur nol defisit total tanpa dana awal khusus
             </h2>
             <p class="mt-4 text-sm leading-relaxed text-[#57534E]">
-              Setelah mengoreksi bond 6 tahun NUS S&amp;T, memisahkan biaya asrama riil, dan tidak menganggap
-              cadangan darurat Rp 20 jt sebagai pendapatan, <strong class="text-[#141413]">MEXT Gakubu</strong>
-              naik ke posisi utama bebas bond. <strong class="text-[#141413]">NUS ISE</strong> tetap unggul
-              secara akademik tetapi bersifat bersyarat.
+              Setelah melarang cadangan darurat Rp 20 jt/thn menutupi celah biaya dan memisahkan tunjangan laptop
+              S$1.750 dari kas relokasi, <strong class="text-[#141413]">Jepang MEXT Gakubu</strong> menjadi satu-satunya
+              jalur dengan defisit rutin <strong class="text-[#141413]">Rp 0/thn</strong> — namun tetap membutuhkan dana
+              awal satu kali ±Rp 10,2 jt. Seluruh jalur NUS masih menyisakan biaya awal ±Rp 36,1–43,9 jt.
             </p>
             <a
               routerLink="/lab"
@@ -266,8 +266,8 @@ import {
                     <div
                       class="font-mono text-xs font-semibold tabular-nums"
                       [class.text-[#16423C]]="item.financial.annualGapIdr === 0"
-                      [class.text-[#B45309]]="item.financial.annualGapIdr > 0 && item.financial.passesEmergencyCap"
-                      [class.text-[#9A3412]]="!item.financial.passesEmergencyCap"
+                      [class.text-[#B45309]]="item.financial.annualGapIdr > 0 && item.financial.statusTier === 'Conditional'"
+                      [class.text-[#9A3412]]="item.financial.statusTier === 'Not Financially Viable'"
                     >
                       {{ formatGap(item.financial.annualGapIdr) }}
                     </div>

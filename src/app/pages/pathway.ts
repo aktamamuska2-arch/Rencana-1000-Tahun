@@ -60,9 +60,9 @@ import { SensitivityChart, WeightedBarChart } from '../components/svg-charts';
           Optimal Undergraduate Pathway 2028
         </h1>
         <p class="mt-4 max-w-2xl text-base leading-relaxed text-[#57534E]">
-          Evaluasi berbasis bukti untuk {{ programCount }} jalur program (memisahkan NUS ISE AUS 3 thn vs. S&amp;T 6 thn)
-          dengan durasi studi riil, pemisahan cadangan darurat Rp 20 jt/thn, portofolio riset 9 bagian jujur,
-          dan uji stres kurs +5%/+10%/+15%. Terverifikasi per {{ accessDate }}.
+          Evaluasi berbasis bukti untuk {{ programCount }} jalur program (memisahkan NUS IUS, AUS 3 thn, &amp; S&amp;T 6 thn)
+          dengan jadwal finansial per tahun, pemisahan ketat cadangan darurat Rp 20 jt/thn &amp; tunjangan laptop,
+          portofolio riset 9 bagian jujur, serta uji stres kurs +5%/+10%/+15%. Terverifikasi per {{ accessDate }}.
         </p>
       </header>
 
@@ -241,8 +241,9 @@ import { SensitivityChart, WeightedBarChart } from '../components/svg-charts';
             </h2>
             <div class="mt-4 grid gap-3 md:grid-cols-2">
               <div class="rounded-lg border border-[#9A3412]/30 bg-[#F9ECE7] p-4 text-xs leading-relaxed text-[#7C2D12]">
-                <strong>Pemisahan NUS AUS vs. S&amp;T (Audit A4):</strong> Kedua beasiswa dievaluasi terpisah karena struktur
-                asrama, tiket awal, dan ikatan dinas sangat berbeda (AUS: 3 thn MOE TG; S&amp;T: <strong>bond 6 thn</strong> + MOE TG).
+                <strong>Pemisahan NUS IUS vs. AUS vs. S&amp;T (Audit A4 &amp; A15):</strong> Ketiga beasiswa dievaluasi terpisah
+                (IUS: asrama S$5.000, 3 thn MOE TG; AUS: S$3.000, 3 thn MOE TG; S&amp;T: <strong>bond 6 thn</strong> + MOE TG).
+                Tunjangan laptop S$1.750 dipisahkan dari kas relokasi awal.
               </div>
               <div class="rounded-lg border border-[#9A3412]/30 bg-[#F9ECE7] p-4 text-xs leading-relaxed text-[#7C2D12]">
                 <strong>Koreksi Struktural NTU (Audit A2):</strong> NTU tidak memiliki S1 mandiri <em>B.Eng. ISE</em>.
@@ -285,8 +286,8 @@ import { SensitivityChart, WeightedBarChart } from '../components/svg-charts';
                       <td class="px-3.5 py-3 text-right font-mono font-semibold text-[#141413] tabular-nums">{{ item.weightedScore.toFixed(2) }}</td>
                       <td class="px-3.5 py-3 text-right font-mono tabular-nums"
                         [class.text-[#16423C]]="item.financial.annualGapIdr === 0"
-                        [class.text-[#B45309]]="item.financial.annualGapIdr > 0 && item.financial.passesEmergencyCap"
-                        [class.text-[#9A3412]]="!item.financial.passesEmergencyCap"
+                        [class.text-[#B45309]]="item.financial.annualGapIdr > 0 && item.financial.statusTier === 'Conditional'"
+                        [class.text-[#9A3412]]="item.financial.statusTier === 'Not Financially Viable'"
                       >
                         {{ formatM(item.financial.annualGapIdr) }}
                       </td>
@@ -301,7 +302,7 @@ import { SensitivityChart, WeightedBarChart } from '../components/svg-charts';
                           {{ item.financial.statusLabel }}
                         </div>
                         <div class="mt-0.5 font-mono text-[9.5px] text-[#78716C]">
-                          Keyakinan: {{ item.confidenceSummary.overall }} · {{ item.eligibleForPrimary ? 'Layak Primer' : 'Defisit' }}
+                          Keyakinan: {{ item.confidenceSummary.overall }} · {{ item.eligibleForPrimary ? 'Layak Primer' : 'Belum Layak' }}
                         </div>
                       </td>
                     </tr>
@@ -320,25 +321,25 @@ import { SensitivityChart, WeightedBarChart } from '../components/svg-charts';
             <div class="mt-6 grid gap-5 md:grid-cols-3">
               <div class="rounded-xl border border-[#16423C]/40 bg-[#E8F1EF]/60 p-5">
                 <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#16423C]">Lapis 1 · Utama (Rp 0 Rutin)</div>
-                <h3 class="mt-2 font-serif-display text-lg font-semibold text-[#141413]">MEXT Gakubu (5 Thn)</h3>
+                <h3 class="mt-2 font-serif-display text-lg font-semibold text-[#141413]">MEXT Gakubu (5 Thn · FY2029)</h3>
                 <p class="mt-2 text-xs leading-relaxed text-[#44403C]">
-                  Satu-satunya jalur dengan defisit operasional rutin Rp 0/thn dan 0 tahun bond. Tetap butuh buffer
-                  kedatangan satu kali ±Rp 10,2 jt di luar tiket resmi.
+                  Satu-satunya jalur dengan defisit operasional rutin Rp 0/thn dan 0 tahun bond. Tetap membutuhkan dana awal
+                  satu kali ±Rp 10,2 jt di luar tiket resmi (tidak boleh diambil dari cadangan darurat).
                 </p>
               </div>
               <div class="rounded-xl border border-[#1E3A5F]/35 bg-[#EBF0F5]/60 p-5">
                 <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#1E3A5F]">Lapis 2 · Sekunder (Bersyarat)</div>
-                <h3 class="mt-2 font-serif-display text-lg font-semibold text-[#141413]">NUS AUS / S&amp;T &amp; NCKU</h3>
+                <h3 class="mt-2 font-serif-display text-lg font-semibold text-[#141413]">NUS IUS / AUS / S&amp;T &amp; NCKU</h3>
                 <p class="mt-2 text-xs leading-relaxed text-[#44403C]">
-                  NUS ISE unggul secara akademik tetapi berdefisit ±Rp 23,5 jt (S&amp;T, bond 6 thn) hingga ±Rp 35,4 jt (AUS)
-                  pada asrama standar S$4.500/thn. NCKU defisit ±Rp 17,8 jt/thn (memakan buffer darurat).
+                  NUS IUS menyisakan celah rutin terkecil SG (±Rp 7,1 jt/thn) dibanding S&amp;T (±Rp 23,5 jt, bond 6 thn) dan
+                  AUS (±Rp 35,4 jt); ketiganya masih butuh biaya awal ±Rp 36,1–43,9 jt. NCKU defisit ±Rp 17,6 jt/thn + awal ±Rp 16,7 jt.
                 </p>
               </div>
               <div class="rounded-xl border border-[#9A3412]/30 bg-[#F9ECE7]/60 p-5">
                 <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#9A3412]">Lapis 3 · Ditolak Tanpa Sponsor</div>
                 <h3 class="mt-2 font-serif-display text-lg font-semibold text-[#141413]">KAIST, BME &amp; KIT</h3>
                 <p class="mt-2 text-xs leading-relaxed text-[#44403C]">
-                  KAIST (±Rp 46,4 jt/thn), BME 3,5 thn (±Rp 124,4 jt/thn), dan KIT (±Rp 337,7 jt/thn + Sperrkonto €11.904)
+                  KAIST (±Rp 46,4 jt/thn), BME 3,5 thn (±Rp 125,1 jt/thn; SH hanya parsial), dan KIT (STK ±Rp 278,7 jt; B.Sc. ±Rp 337,7 jt/thn)
                   tidak layak tanpa sponsor eksternal terdokumentasi.
                 </p>
               </div>
@@ -664,7 +665,7 @@ export class Pathway {
   protected readonly chapters = [
     { id: 'bab-01', num: '01', title: 'Profil Keputusan' },
     { id: 'bab-02', num: '02', title: 'Riset Jujur' },
-    { id: 'bab-03', num: '03', title: '8 Jalur' },
+    { id: 'bab-03', num: '03', title: '9 Jalur' },
     { id: 'bab-04', num: '04', title: 'Beasiswa' },
     { id: 'bab-05', num: '05', title: 'Uji Stres Kurs' },
     { id: 'bab-06', num: '06', title: 'Karier & Visa' },
@@ -680,7 +681,7 @@ export class Pathway {
 
   protected readonly stressRows = computed(() =>
     this.baselineRanked().map((item) => {
-      const series = calculateFxStressSeries(item, 'fully_funded', EMERGENCY_RESERVE_ANNUAL_IDR, 0);
+      const series = calculateFxStressSeries(item, 'fully_funded', EMERGENCY_RESERVE_ANNUAL_IDR, 0, 0);
       return {
         id: item.id,
         university: item.university,
