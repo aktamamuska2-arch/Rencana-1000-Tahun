@@ -1,11 +1,12 @@
-<div class="flex min-h-screen flex-col bg-[#F9F8F5] text-[#141413]">
+<div class="relative flex min-h-screen flex-col text-[#141413]">
+  <app-backdrop-textures />
   <app-site-header />
 
-  <main class="flex-1">
+  <main class="relative z-10 flex-1">
     <router-outlet />
   </main>
 
-  <footer class="mt-16 border-t border-[#E2DDD3] bg-[#F2EFE9]/60">
+  <footer class="relative z-10 mt-16 border-t border-[#E2DDD3] bg-[#F2EFE9]/75 backdrop-blur-md">
     <div class="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-10 md:flex-row md:items-center md:justify-between">
       <div>
         <div class="font-serif-display text-lg font-semibold text-[#141413]">Handbook 2028</div>
@@ -38,4 +39,6 @@
       </div>
     </div>
   </footer>
+
+  <app-texture-dock />
 </div>

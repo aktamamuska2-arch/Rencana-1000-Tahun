@@ -357,3 +357,57 @@ html.dark canvas.pdf-paper-canvas {
   background-color: #FFFFFF !important;
 }
 
+/* =========================================================
+ * Dynamic Background Texture System
+ * Compositor-only grain, subtle reading vignette & flash cue
+ * ========================================================= */
+.texture-canvas {
+  transition: transform 360ms cubic-bezier(0.16, 1, 0.3, 1), opacity 320ms ease;
+  will-change: transform, opacity;
+}
+
+.texture-canvas.texture-flash {
+  transform: scale(1.018);
+  opacity: 0.72;
+}
+
+.texture-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 220px 220px;
+  opacity: 0.05;
+  mix-blend-mode: multiply;
+}
+
+html.dark .texture-grain {
+  opacity: 0.065;
+  mix-blend-mode: screen;
+}
+
+.texture-vignette {
+  background: radial-gradient(
+    ellipse 86% 78% at 50% 42%,
+    rgba(249, 248, 245, 0) 0%,
+    rgba(249, 248, 245, 0.06) 62%,
+    rgba(226, 221, 211, 0.38) 100%
+  );
+}
+
+html.dark .texture-vignette {
+  background: radial-gradient(
+    ellipse 86% 78% at 50% 42%,
+    rgba(15, 18, 17, 0) 0%,
+    rgba(15, 18, 17, 0.14) 60%,
+    rgba(5, 7, 6, 0.56) 100%
+  );
+}
+
+/* Dark mode support for frosted floating texture dock & footer */
+html.dark .bg-white\/95,
+html.dark .bg-white\/92 {
+  background-color: rgba(20, 24, 23, 0.92) !important;
+}
+
+html.dark .bg-\[\#F2EFE9\]\/75 {
+  background-color: rgba(23, 27, 26, 0.78) !important;
+}

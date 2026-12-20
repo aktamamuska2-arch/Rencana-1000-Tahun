@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { Theme } from '../services/theme';
+import { SHOWROOM_DOCUMENTS } from '../data/showroom-docs';
 
 @Component({
   selector: 'app-site-header',
@@ -106,7 +107,7 @@ import { Theme } from '../services/theme';
                 <mat-icon class="!h-5 !w-5 !text-[20px] text-[#1E3A5F] mt-0.5 shrink-0">visibility</mat-icon>
                 <div class="min-w-0 flex-1">
                   <div class="text-xs font-semibold text-[#141413]">Vol. 01 · Study Landscape 2028</div>
-                  <div class="mt-0.5 font-mono text-[11px] text-[#78716C] tabular-nums">Lihat langsung · 19 hlm · 681 KB</div>
+                  <div class="mt-0.5 font-mono text-[11px] text-[#78716C] tabular-nums">Lihat langsung · {{ vol1.pages }} hlm · {{ vol1.sizeLabel }}</div>
                 </div>
               </a>
               <a
@@ -119,7 +120,7 @@ import { Theme } from '../services/theme';
                 <mat-icon class="!h-5 !w-5 !text-[20px] text-[#16423C] mt-0.5 shrink-0">visibility</mat-icon>
                 <div class="min-w-0 flex-1">
                   <div class="text-xs font-semibold text-[#141413]">Vol. 02 · Optimal Pathway 2028</div>
-                  <div class="mt-0.5 font-mono text-[11px] text-[#78716C] tabular-nums">Lihat langsung · 11 hlm · 735 KB</div>
+                  <div class="mt-0.5 font-mono text-[11px] text-[#78716C] tabular-nums">Lihat langsung · {{ vol2.pages }} hlm · {{ vol2.sizeLabel }}</div>
                 </div>
               </a>
               <div class="my-2 border-t border-[#E2DDD3]"></div>
@@ -185,6 +186,8 @@ import { Theme } from '../services/theme';
 })
 export class SiteHeader {
   protected readonly theme = inject(Theme);
+  protected readonly vol1 = SHOWROOM_DOCUMENTS[0];
+  protected readonly vol2 = SHOWROOM_DOCUMENTS[1];
   protected readonly downloadsOpen = signal(false);
   protected readonly mobileOpen = signal(false);
 
