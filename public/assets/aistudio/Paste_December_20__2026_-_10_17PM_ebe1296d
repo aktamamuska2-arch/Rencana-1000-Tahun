@@ -1,0 +1,839 @@
+# PROJECT REFINEMENT: RENCANA 1000 TAHUN
+## Decision Integrity, Financial Model Correction & Research Accuracy Upgrade
+
+Repository: https://github.com/aktamamuska2-arch/Rencana-1000-Tahun
+
+## 1. PROJECT CONTEXT
+
+You are working on an EXISTING, FUNCTIONAL PROJECT.
+
+This is not a new application development task.
+
+The repository already contains:
+- Angular 21 application.
+- Tailwind CSS 4 interface.
+- Interactive country landscape.
+- Personalized undergraduate pathway analysis.
+- Interactive Decision Lab.
+- Weighted decision model.
+- Scholarship comparison database.
+- Evidence and audit system.
+- PDF Showroom.
+- Two completed PDF publications.
+- HTML-based PDF source generation.
+- Financial simulation and sensitivity analysis.
+
+Your responsibility is to improve the integrity, accuracy, reliability, and consistency of the existing system.
+
+**DO NOT REBUILD THE APPLICATION FROM SCRATCH.**
+
+Preserve the existing architecture, visual identity, navigation, interaction patterns, and features that already work.
+
+Do not replace existing implementations simply because another implementation seems more convenient.
+
+Inspect the actual implementation before modifying anything.
+
+The primary objective is to ensure that the recommendations and financial conclusions produced by this application are trustworthy enough to support an important personal university decision.
+
+---
+
+# 2. REFINEMENT OBJECTIVES
+
+Implement five major improvements:
+
+1. Scholarship and immigration factual accuracy.
+2. Financial feasibility model correctness.
+3. Personal research portfolio integrity.
+4. Evidence-backed decision scoring.
+5. Reproducible PDF generation and synchronized publication.
+
+These five areas are interconnected.
+
+A correction in the scholarship database must propagate into the financial model, Decision Lab, Pathway analysis, Overview, and both PDF publications.
+
+Avoid isolated corrections that create inconsistent information elsewhere.
+
+---
+
+# 3. PRIORITY P0: SCHOLARSHIP AND IMMIGRATION INTEGRITY
+
+This is the most important correction.
+
+## 3.1 NUS Science & Technology Undergraduate Scholarship
+
+The current repository incorrectly treats its service obligation as equivalent to the three-year MOE Tuition Grant obligation.
+
+This must be corrected.
+
+Official NUS source:
+
+https://www.nus.edu.sg/oam/scholarships/scholarships-for-freshmen-singapore-permanent-residents/science-technology-undergraduate-scholarship
+
+The current published conditions explicitly state:
+
+- The Science & Technology Undergraduate Scholarship requires a six-year bond with a Singapore-registered company immediately after graduation.
+- Scholarship recipients must also take up the MOE Tuition Grant.
+- The scholarship provides subsidised tuition coverage, S$6,000 annual living allowance, accommodation allowance equivalent to the lowest double-room rate, and specified one-time allowances.
+- The scholarship does not guarantee employment after graduation.
+- Renewal requires GPA of at least 3.50 or equivalent and good conduct.
+- Concurrent holding of other scholarships, fellowships, bursaries, grants, awards, or allowances is restricted.
+
+Required actions:
+
+1. Update the scholarship database.
+2. Correct the six-year scholarship service obligation.
+3. Preserve the separate requirement to take up MOE Tuition Grant.
+4. Do not automatically assume that the six-year and three-year obligations are additive or that one replaces the other. Investigate the actual official contractual terms and clearly explain whether obligations overlap.
+5. If the contractual relationship cannot be conclusively established from available official documentation, explicitly mark it as requiring written confirmation from NUS.
+6. Recalculate the strategic attractiveness of NUS S&T.
+7. Reconsider whether NUS S&T should remain the primary pathway.
+
+Do not merely change the displayed number from three to six. Reevaluate the actual consequences of the new obligation.
+
+## 3.2 NUS ASEAN Undergraduate Scholarship
+
+Official source:
+
+https://www.nus.edu.sg/oam/scholarships/scholarships-for-freshmen-singapore-permanent-residents/asean-undergraduate-scholarship
+
+Distinguish these two obligations:
+
+- ASEAN Undergraduate Scholarship itself has no separate scholarship bond.
+- International students accepting the MOE Tuition Grant are subject to its three-year employment obligation.
+
+The scholarship does not guarantee employment after graduation.
+
+Ensure the repository does not misrepresent the scholarship as automatic job placement.
+
+## 3.3 NUS MOE Tuition Grant
+
+Official source:
+
+https://www.nus.edu.sg/registrar/administrative-policies-procedures/undergraduate/undergraduate-fees
+
+Represent accurately:
+
+- Tuition subsidy.
+- Bond eligibility.
+- Three-year service obligation for international students.
+- Work eligibility requirements.
+- Contractual obligations and consequences.
+
+## 3.4 Audit all other scholarships
+
+Reassess:
+- NTU ASEAN Undergraduate Scholarship.
+- NTU Nanyang Global Scholarship.
+- MEXT Undergraduate Scholarship.
+- KAIST International Undergraduate Scholarship.
+- Taiwan MOE Scholarship.
+- Stipendium Hungaricum.
+- Indonesian government scholarships.
+
+For each scholarship establish:
+
+- Actual funding coverage.
+- Tuition subsidy and tuition waiver distinctions.
+- Annual living allowance.
+- Accommodation coverage.
+- Travel allowance.
+- Insurance.
+- Academic renewal requirements.
+- Service bond.
+- Return-home obligations.
+- Termination consequences.
+- Restrictions on concurrent awards.
+
+Do not assume that two scholarships with similar names provide identical funding or contractual conditions.
+
+## 3.5 Immigration and employment reality
+
+Recheck the entire Singapore employment analysis.
+
+Specifically distinguish:
+
+1. Scholarship bond.
+2. MOE Tuition Grant obligation.
+3. Job-search residence permission.
+4. Employment Pass qualification.
+5. S Pass eligibility.
+6. Actual employer recruitment.
+7. Guaranteed employment, if any.
+
+These are different mechanisms.
+
+The existence of a service bond does not automatically establish that an employer will hire the graduate.
+
+Audit the same distinctions for Japan, Korea, Taiwan, Germany, and Hungary.
+
+---
+
+# 4. PRIORITY P0: FINANCIAL MODEL CORRECTION
+
+Inspect:
+
+- `src/app/lib/decision-model.ts`
+- `src/app/lib/decision-model.test.ts`
+- `src/app/data/handbook-data.ts`
+- `src/app/pages/lab.ts`
+- `src/app/pages/pathway.ts`
+- `src/app/pages/overview.ts`
+- `scripts/build-pdfs.mjs`
+
+The current financial model contains structural assumptions that require correction.
+
+## 4.1 Actual programme duration
+
+The existing calculation multiplies annual financial gaps by four years.
+
+This is not valid for every programme.
+
+Different programmes have different durations.
+
+Examples:
+- MEXT Undergraduate: normally five years including preparatory education.
+- BME: programme duration must be verified against the actual selected bachelor's programme.
+- Other universities: use their actual standard candidature periods.
+
+Required implementation:
+
+Introduce a programme-specific duration model.
+
+Each programme must have:
+- Normal study duration.
+- Preparatory language duration, when applicable.
+- Tuition-paying duration.
+- Scholarship coverage duration.
+- Expected graduation timeline.
+
+Financial projections must use the correct duration rather than a universal four-year multiplier.
+
+Display both annual and cumulative financial exposure.
+
+## 4.2 Emergency reserve distinction
+
+Important student constraint:
+
+The family has approximately IDR 20,000,000 per year reserved for emergency protection.
+
+This amount is NOT a planned source of regular tuition or living expenses.
+
+The application must distinguish:
+
+**A. Guaranteed funding**
+
+Scholarship benefits and other confirmed financial resources.
+
+**B. Recurring operational funding gap**
+
+Uncovered annual tuition and living expenses.
+
+**C. Initial settlement funding gap**
+
+One-time costs such as flights, deposits, initial housing, and relocation.
+
+**D. Emergency reserve exposure**
+
+The potential amount of emergency savings that might be consumed.
+
+Do not classify a programme as fully funded simply because its recurring funding gap is below IDR 20 million.
+
+Recurring deficits must be identified honestly and must not be hidden behind emergency reserves.
+
+The emergency reserve should be displayed separately as a risk buffer, not counted as guaranteed annual income.
+
+Allow configurable financial assumptions if this can be integrated without disrupting the existing application.
+
+## 4.3 Scholarship coverage calculation
+
+Review the existing financial calculation logic.
+
+Current model structure includes:
+- Annual tuition.
+- Annual living expenses.
+- Annual housing.
+- Insurance and visa.
+- Travel and miscellaneous expenses.
+- Scholarship tuition coverage.
+- Scholarship stipend.
+- Scholarship housing benefit.
+- One-time travel allowance.
+
+Potential problems include double-counting, unverified benefit amounts, and different coverage schedules.
+
+Required improvements:
+
+- Represent each scholarship benefit as a separately identifiable funding component.
+- Only count benefits that are actually guaranteed under that scholarship.
+- Respect programme-specific coverage periods.
+- Separate recurring allowances from one-time allowances.
+- Do not count conditional travel benefits as guaranteed cash funding.
+- Distinguish housing allowances from housing actually provided.
+- Avoid counting the same benefit twice.
+- Show the calculation breakdown transparently.
+
+Do not use arbitrary assumptions such as automatically applying 35% of a scholarship stipend in partial-funding scenarios.
+
+Every funding scenario must be derived from an explicit, documented assumption.
+
+If the assumption cannot be verified, label it as illustrative rather than factual.
+
+## 4.4 Currency and inflation sensitivity
+
+Improve existing foreign exchange stress testing.
+
+Provide:
+- Baseline currency assumptions.
+- Exchange-rate reference date.
+- Source of the exchange rate.
+- +5%, +10%, and +15% exchange-rate stress scenarios.
+
+Clearly distinguish historical reference rates from future currency projections.
+
+Do not present projected exchange rates as guaranteed future values.
+
+## 4.5 Financial acceptance criteria
+
+A programme should only be classified as financially sustainable when its recurring and initial costs are covered by verified, dependable funding or by an explicitly approved financing source.
+
+The application must clearly identify:
+
+- Sustainable.
+- Sustainable with documented additional funding.
+- Conditional.
+- Not financially viable.
+
+A scholarship award alone does not automatically mean zero out-of-pocket costs.
+
+---
+
+# 5. PRIORITY P0: STUDENT RESEARCH PORTFOLIO INTEGRITY
+
+Inspect:
+
+- `STUDENT_PROFILE_AUDIT` in `handbook-data.ts`.
+- The research portfolio section in `pathway.ts`.
+- The corresponding sections in `vol2.html`.
+- NUS and NTU admission playbooks.
+
+This is critically important.
+
+The application must represent the student's actual research accurately.
+
+The uploaded documents describe different projects and academic activities.
+
+Do not invent methodologies, experimental results, computational capabilities, or research outcomes.
+
+## 5.1 Distinguish the actual projects
+
+The portfolio includes:
+
+**A. Eco-paving research**
+
+Research concerning the utilization of plastic bottle caps and polyolefin materials such as HDPE/PP for eco-paving applications.
+
+This is a separate research/work project.
+
+Its methods, experimental results, material composition, engineering parameters, and findings must be taken from the actual research documentation.
+
+Do not invent mechanical testing results, optimized ratios, or mathematical formulations.
+
+**B. OPSI sociology research**
+
+The actual research examines:
+
+Social meaning construction, social proof, artificial scarcity, and impulsive purchasing in TikTok Shop live commerce.
+
+Its methodological orientation is symbolic interactionism.
+
+Do not automatically reclassify it as:
+- Stochastic demand simulation.
+- Bullwhip-effect modelling.
+- Inventory optimization.
+- Quantitative operations research.
+
+These could be possible future extensions or adjacent engineering applications, but must not be represented as work that was already performed.
+
+**C. Supply-chain research**
+
+Use the uploaded NTU material to establish what was actually investigated.
+
+Do not invent datasets, NATO logistics models, algorithms, or validation procedures.
+
+Only claim what is supported by the source documentation.
+
+## 5.2 Research presentation framework
+
+For every project, separate:
+
+1. Original research objective.
+2. Actual research question.
+3. Actual methodology.
+4. Actual data and evidence.
+5. Demonstrated results.
+6. Skills genuinely developed.
+7. Potential connection to Industrial Engineering.
+8. Potential connection to Mechanical Engineering.
+9. Possible future extensions that have NOT yet been performed.
+
+The future-extension section must be explicitly labelled as prospective work.
+
+## 5.3 Admissions narrative integrity
+
+Update the NUS and NTU admission playbooks.
+
+Ensure the application narrative demonstrates intellectual development and interdisciplinary capability without fabricating a unified technical research history.
+
+A multidisciplinary portfolio can be presented honestly.
+
+The student must be able to defend every claim during an admissions interview.
+
+---
+
+# 6. PRIORITY P1: EVIDENCE-BACKED DECISION SCORING
+
+The existing decision model has eight weighted criteria and four scenario presets.
+
+Preserve this feature.
+
+However, its current scores are not sufficiently traceable.
+
+Each evaluated programme needs a transparent evidence record.
+
+## 6.1 Introduce a scoring rubric
+
+For each criterion, define what scores mean.
+
+For example:
+
+**Scholarship feasibility**
+- 1–2: No realistic full-funding pathway.
+- 3–4: Limited or highly restrictive options.
+- 5–6: Available scholarship but considerable uncovered costs or eligibility uncertainty.
+- 7–8: Credible funding opportunities with manageable constraints.
+- 9–10: Strong, well-documented full-funding coverage and suitable eligibility.
+
+Create equivalent rubrics for:
+- Financial sustainability.
+- Academic compatibility.
+- Employment pathway.
+- Immigration authorization.
+- Industrial exposure.
+- Language accessibility.
+- Safety and quality of life.
+
+Do not use arbitrary scores without definitions.
+
+## 6.2 Evidence traceability
+
+Every programme evaluation should include:
+
+- Criterion.
+- Score.
+- Justification.
+- Official or supporting source.
+- Confidence level.
+- Evidence date.
+- Unresolved information.
+
+Where quantitative evidence exists, use it.
+
+Where only qualitative evidence exists, state that clearly.
+
+## 6.3 Confidence-weighted transparency
+
+A high numerical score based on uncertain evidence should not look equivalent to a high score based on strong official documentation.
+
+Keep the existing score model, but introduce an evidence-confidence indicator.
+
+Do not silently manipulate scores based on confidence.
+
+Display score and confidence separately so the student can evaluate both.
+
+## 6.4 Hard constraint enforcement
+
+Maintain a clear separation between:
+
+- Weighted preference evaluation.
+- Non-negotiable financial and eligibility constraints.
+
+A programme that violates a hard constraint must not become the primary recommendation merely because it has a high weighted score.
+
+Update filtering, ranking, and recommendation logic accordingly.
+
+## 6.5 Sensitivity analysis
+
+Preserve the existing four scenario presets:
+
+- Baseline.
+- Funding-first.
+- Career-first.
+- Academic-fit-first.
+
+Recalculate them after correcting scholarship data and financial calculations.
+
+Show:
+- Ranking changes.
+- Score changes.
+- Hard-constraint eligibility.
+- Main reasons for changes.
+- Confidence levels.
+
+Do not fabricate a stable winner if different reasonable scenarios produce different winners.
+
+---
+
+# 7. PRIORITY P1: RESEARCH AND SOURCE AUDIT
+
+Inspect the complete `CITATIONS` database and `CONFLICT_AUDIT`.
+
+The current source register must be strengthened.
+
+## Required changes
+
+1. Verify that every cited URL points to a relevant, accessible source.
+2. Replace outdated sources where newer official documentation exists.
+3. Include programme-specific curriculum references.
+4. Include relevant scholarship terms and conditions.
+5. Include immigration authority references.
+6. Include actual graduate employment survey references.
+7. Record publication/update dates when available.
+8. Record the access date.
+9. Identify whether the source is official primary evidence or supporting secondary evidence.
+10. Connect individual claims to relevant sources.
+
+Do not claim that a source verifies information that it does not actually discuss.
+
+## Conflict audit
+
+Preserve existing audit entries A1–A9.
+
+Update the audit as necessary and add new entries for newly discovered inaccuracies.
+
+Each entry should include:
+
+- Original assumption.
+- Verified finding.
+- Why the discrepancy matters.
+- Corrective action.
+- Supporting source.
+- Status.
+
+Use consistent statuses:
+- Verified.
+- Corrected.
+- Pending 2028.
+- Uncertain.
+- Requires official confirmation.
+
+In particular, the NUS S&T six-year bond correction must be prominently visible.
+
+---
+
+# 8. PRIORITY P1: STRATEGIC RECOMMENDATION REASSESSMENT
+
+Do not preserve the existing primary recommendation simply to maintain continuity.
+
+Recalculate it from the corrected evidence.
+
+Review the following pathways:
+
+1. NUS Industrial & Systems Engineering with an eligible NUS scholarship.
+2. NTU Mechanical Engineering with Systems Engineering-related specialization.
+3. MEXT Undergraduate Scholarship in Japan.
+4. KAIST relevant engineering pathways.
+5. NCKU and Taiwan MOE Scholarship.
+6. BME and Stipendium Hungaricum.
+7. KIT and German alternatives.
+
+Important details:
+
+- NTU does not offer a standalone undergraduate B.Eng. in Industrial & Systems Engineering. Maintain the distinction between NTU Mechanical Engineering and its Systems Engineering-related specialization.
+- Do not present NUS S&T as a three-year scholarship bond.
+- Do not assume NUS scholarship holders are guaranteed employment.
+- Reassess Germany against the actual financial constraints.
+- Reassess Hungary and Korea using realistic funding gaps.
+- Reassess Japan by including preparatory language duration and local employment language requirements.
+
+The final output should contain:
+
+**Primary pathway:** The strongest overall viable combination.
+
+**Secondary pathway:** A credible alternative.
+
+**Contingency pathway:** A route that protects the student if the primary scholarship is rejected.
+
+It is acceptable for the final recommendation to change completely.
+
+It is also acceptable to conclude that no international pathway currently satisfies every constraint.
+
+Evidence must take precedence over the previous recommendation.
+
+---
+
+# 9. PRIORITY P1: PDF CONSISTENCY AND PUBLICATION INTEGRITY
+
+The two PDF publications are central deliverables.
+
+Preserve their editorial style and distinct roles.
+
+Current files:
+
+- `scripts/pdf-sources/vol1.html`
+- `scripts/pdf-sources/vol2.html`
+- `scripts/build-pdfs.mjs`
+- `public/downloads/01_International_Study_Landscape_2028.pdf`
+- `public/downloads/02_Optimal_Undergraduate_Pathway_2028.pdf`
+
+Do not redesign them unnecessarily.
+
+## Required content synchronization
+
+The following changes must propagate consistently into the publications:
+
+- NUS S&T six-year obligation.
+- NUS ASEAN three-year MOE Tuition Grant obligation.
+- Correct employment guarantee statements.
+- Programme-specific duration.
+- Correct cumulative financial calculations.
+- Correct scholarship coverage.
+- Accurate research portfolio descriptions.
+- Updated scoring justifications.
+- Revised primary and alternative pathways.
+- Updated citations.
+- Updated conflict register.
+
+Do not leave obsolete text in PDF files while the web application shows corrected information.
+
+## Single source of truth
+
+Where practical, move important volatile facts into structured data rather than duplicating hardcoded values throughout multiple HTML sections.
+
+Ensure that the same data is used by:
+
+- Overview.
+- Landscape.
+- Pathway.
+- Decision Lab.
+- Evidence & Audit.
+- PDF Volume 01.
+- PDF Volume 02.
+
+The publications and web application must not contradict one another.
+
+---
+
+# 10. PRIORITY P2: REPRODUCIBLE PDF GENERATION
+
+Inspect the existing `build-pdfs.mjs` and package scripts.
+
+The existing build script produces HTML source files. Ensure there is also a reliable, reproducible mechanism to export both final PDFs.
+
+Create an appropriate production command, such as:
+
+`npm run build:pdf`
+
+Choose a renderer compatible with the existing Node.js and Google Cloud Run environment.
+
+Prefer a reliable headless Chromium-based rendering solution if supported by the existing deployment architecture.
+
+Do not introduce unnecessary dependencies without justification.
+
+The PDF build must:
+
+1. Generate the two HTML documents.
+2. Render them into A4 PDFs.
+3. Preserve colors, SVG charts, typography, and page layouts.
+4. Produce the expected two filenames.
+5. Save the generated PDFs in `public/downloads`.
+6. Avoid manually editing final PDF files.
+7. Be reproducible from the current source files.
+
+If a rendering dependency or system binary is unavailable, explicitly identify that limitation and provide a correct implementation path.
+
+Do not claim successful PDF generation unless the actual PDF files have been produced and checked.
+
+---
+
+# 11. PRIORITY P2: SOFTWARE QUALITY AND TESTING
+
+Preserve the current Angular architecture.
+
+Do not introduce a new backend, a new database, or a new AI agent architecture unless absolutely necessary.
+
+Add or update tests for:
+
+### Scholarship integrity
+- NUS S&T bond is represented as six years.
+- NUS ASEAN scholarship distinguishes its own bond status from MOE Tuition Grant obligations.
+- Scholarship benefits are not double-counted.
+
+### Programme duration
+- MEXT five-year pathway.
+- Seven-semester programmes where applicable.
+- Four-year degree programmes.
+- Correct cumulative financial calculations.
+
+### Financial model
+- One-time costs are treated separately.
+- Recurring financial gaps are not masked by emergency reserves.
+- Exchange-rate stress scenarios behave correctly.
+- Partial funding assumptions are explicit.
+- Financial classifications match calculated exposure.
+
+### Decision model
+- Weights normalize to 100%.
+- Ranking is mathematically correct.
+- Hard constraints are enforced.
+- Sensitivity analysis is deterministic.
+- Low-confidence evidence remains visible.
+
+### Data consistency
+- Every relevant recommendation has supporting evidence.
+- Missing or invalid citation references are detected.
+- PDF data and application data do not contain conflicting critical values.
+
+Run the available project checks:
+- Tests.
+- Type checking, if configured.
+- Lint.
+- Production build.
+- PDF generation.
+
+Fix regressions caused by your changes.
+
+---
+
+# 12. DESIGN AND INTERACTION PRESERVATION
+
+The existing visual identity is part of the project's value.
+
+Preserve:
+- Editorial aesthetic.
+- Typography.
+- Color palette.
+- Page layouts.
+- Navigation.
+- Existing interaction patterns.
+- Responsive behavior.
+- Decision Lab controls.
+- PDF reading experience.
+- Existing animations.
+
+Only make targeted UI modifications when needed to communicate corrected data.
+
+Add visually meaningful distinctions for:
+
+- Verified information.
+- Pending 2028 information.
+- Conditional recommendations.
+- Financially unsustainable options.
+- Scholarship obligations.
+- Uncertain evidence.
+
+Do not add attention-grabbing decorative badges everywhere.
+
+The interface should remain professional and information-dense without becoming visually noisy.
+
+---
+
+# 13. EXECUTION WORKFLOW
+
+Execute the refinement in this order.
+
+## Phase 1: Repository Audit
+
+Inspect all relevant files.
+
+Map the dependencies between:
+- Data.
+- Decision model.
+- Pages.
+- PDF generator.
+- HTML publication sources.
+- Tests.
+
+Identify all locations where the same claims or numbers are duplicated.
+
+Do not modify code before understanding these dependencies.
+
+## Phase 2: Fact Corrections
+
+Audit the official sources.
+
+Correct scholarship obligations, immigration statements, programme information, and research portfolio descriptions.
+
+Update the conflict audit.
+
+## Phase 3: Financial Model Refactoring
+
+Implement programme-specific durations, accurate funding components, one-time expenses, and recurring gap calculations.
+
+Preserve backward compatibility where sensible.
+
+## Phase 4: Decision Model Refinement
+
+Implement evidence-backed scoring and hard-constraint enforcement.
+
+Recalculate the programme rankings and sensitivity scenarios.
+
+Reassess all recommendations.
+
+## Phase 5: Application Synchronization
+
+Ensure all relevant Angular pages reflect the corrected data and calculations.
+
+Preserve the existing interactions.
+
+## Phase 6: Publication Synchronization
+
+Update both HTML publication sources.
+
+Generate both final PDFs from the corrected information.
+
+## Phase 7: Validation
+
+Run tests, lint, production build, and PDF generation.
+
+Inspect the final PDF output.
+
+Compare the web application and PDF conclusions.
+
+## Phase 8: Final Delivery Report
+
+Provide a structured summary containing:
+
+1. Files changed.
+2. Critical factual corrections.
+3. Financial-model changes.
+4. Research portfolio corrections.
+5. Decision-ranking changes.
+6. Updated primary, secondary, and contingency recommendations.
+7. Tests executed and results.
+8. PDF generation results.
+9. Remaining uncertainties.
+10. Issues that still require manual or official confirmation.
+
+---
+
+# 14. NON-NEGOTIABLE DEVELOPMENT RULES
+
+- Do not rebuild the existing application.
+- Do not delete existing working modules.
+- Do not remove the Decision Lab.
+- Do not reduce the project to static PDFs.
+- Do not fabricate facts or source citations.
+- Do not invent the student's research methodology or achievements.
+- Do not treat scholarship bonds as guaranteed employment.
+- Do not classify emergency savings as recurring funding.
+- Do not preserve outdated conclusions merely for consistency.
+- Do not silently change the decision weights.
+- Do not introduce new large dependencies without necessity.
+- Do not report tests as passed when they were not run.
+- Do not claim PDFs were updated unless the final files actually exist and have been inspected.
+
+**Preserve the project. Strengthen its reasoning. Correct its evidence. Make its conclusions defensible.**
+
+The ultimate goal is to make Rencana 1000 Tahun a reliable personal decision-support system, not just an attractive educational research website.
+
+The student must be able to understand not only which pathway ranks first, but also exactly why it ranks first, how reliable the evidence is, what assumptions drive the conclusion, and what risks could change the decision.

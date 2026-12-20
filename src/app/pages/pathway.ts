@@ -2,15 +2,22 @@ import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/c
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import {
+  CONFLICT_AUDIT,
   PROGRAM_EVALUATIONS,
   RESEARCH_ACCESS_DATE,
   ROADMAP_2028,
   SEVEN_DECISION_QUESTIONS,
+  STRATEGIC_RECOMMENDATIONS,
   STUDENT_PROFILE_AUDIT,
 } from '../data/handbook-data';
+import { SHOWROOM_DOCUMENTS } from '../data/showroom-docs';
 import {
+  CRITERION_KEYS,
+  CRITERION_LABELS,
   EMERGENCY_RESERVE_ANNUAL_IDR,
+  SCORING_RUBRICS,
   WEIGHT_PRESETS,
+  calculateFxStressSeries,
   evaluatePrograms,
   formatIdrExact,
   formatIdrMillions,
@@ -53,9 +60,9 @@ import { SensitivityChart, WeightedBarChart } from '../components/svg-charts';
           Optimal Undergraduate Pathway 2028
         </h1>
         <p class="mt-4 max-w-2xl text-base leading-relaxed text-[#57534E]">
-          Evaluasi berbasis keputusan untuk tujuh program rekayasa pilihan dengan disiplin finansial ketat:
-          beasiswa penuh wajib, cadangan darurat Rp 20 jt/tahun terpisah, dan tanpa asumsi kerja paruh waktu terjamin.
-          Terverifikasi per {{ accessDate }}.
+          Evaluasi berbasis bukti untuk {{ programCount }} jalur program (memisahkan NUS ISE AUS 3 thn vs. S&amp;T 6 thn)
+          dengan durasi studi riil, pemisahan cadangan darurat Rp 20 jt/thn, portofolio riset 9 bagian jujur,
+          dan uji stres kurs +5%/+10%/+15%. Terverifikasi per {{ accessDate }}.
         </p>
       </header>
 
@@ -93,8 +100,8 @@ import { SensitivityChart, WeightedBarChart } from '../components/svg-charts';
             <p class="drop-cap-forest mt-5 text-sm leading-7 text-[#44403C]">
               Strategi pendidikan internasional hanya rasional apabila memisahkan dengan tegas antara
               kendala keras yang tidak boleh dilanggar dan preferensi fleksibel yang dapat ditawar.
-              Bagi profil siswa SMA Indonesia angkatan 2028 ini, ketahanan finansial tanpa utang
-              menempati posisi teratas bersama kesiapan langsung memasuki pasar kerja rekayasa.
+              Cadangan darurat keluarga sebesar {{ reserveFormatted }}/tahun adalah penyangga risiko
+              (<em>risk buffer</em>) — bukan pendapatan rutin untuk menutupi defisit biaya kuliah atau asrama.
             </p>
 
             <div class="mt-6 grid gap-6 md:grid-cols-2">
@@ -104,9 +111,9 @@ import { SensitivityChart, WeightedBarChart } from '../components/svg-charts';
                 </div>
                 <ul class="mt-3 space-y-2 text-sm text-[#44403C]">
                   <li>• WNI lulusan SMA, target masuk tahun 2028.</li>
-                  <li>• Wajib didanai beasiswa penuh (bebas utang keluarga).</li>
-                  <li>• Cadangan darurat <strong>{{ reserveFormatted }}/thn</strong> bukan dana operasional.</li>
-                  <li>• Dilarang mengandalkan kerja paruh waktu sebagai dana tetap.</li>
+                  <li>• Wajib berkelanjutan tanpa utang keluarga &amp; tanpa konflik wajib pulang.</li>
+                  <li>• Cadangan darurat <strong>{{ reserveFormatted }}/thn</strong> BUKAN dana operasional.</li>
+                  <li>• Dilarang mengandalkan kerja paruh waktu sebagai pendapatan tetap.</li>
                 </ul>
               </div>
               <div class="rounded-xl border border-[#E2DDD3] bg-white p-6">
@@ -117,38 +124,36 @@ import { SensitivityChart, WeightedBarChart } from '../components/svg-charts';
                   <li>• Prioritas 1: Industrial &amp; Systems Engineering (ISE).</li>
                   <li>• Prioritas 2: Mechanical Engineering (ME / Systems Spec.).</li>
                   <li>• Tujuan utama: kerja profesional langsung setelah lulus S1.</li>
-                  <li>• Pengantar Bahasa Inggris lebih diutamakan untuk menekan risiko IPK.</li>
+                  <li>• Pengantar Bahasa Inggris menekan risiko IPK namun tidak otomatis bebas defisit.</li>
                 </ul>
               </div>
             </div>
           </section>
 
-          <!-- Bab 02 -->
+          <!-- Bab 02: Honest 9-part research portfolio -->
           <section id="bab-02" class="scroll-mt-24 border-t border-[#E2DDD3] pt-12">
             <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-[#16423C]">Bab 02</p>
             <h2 class="mt-1 font-serif-display text-3xl font-semibold text-[#141413]">
-              Kompatibilitas Akademik &amp; Status Profil Sementara
+              Profil Akademik &amp; Audit Integritas Riset (9 Bagian)
             </h2>
             <p class="mt-4 text-sm leading-7 text-[#44403C]">
-              Berdasarkan dokumen awal siswa (<code>NUS.pdf</code> &amp; <code>NTU.pdf</code>), profil
-              kuantitatif telah dipetakan secara <strong class="text-[#141413]">sebagian terverifikasi</strong>.
-              Rapor legalisir resmi dan sertifikat IELTS belum diunggah sehingga keputusan akhir tetap
-              menunggu bukti autentik. Secara kurikulum, keunggulan komputasi dan optimasi sangat selaras
-              dengan <strong>ISE</strong>; sedangkan opsi <strong>ME spesialisasi Systems</strong> menjadi
-              jalur alternatif kuat di NTU maupun MEXT Jepang.
+              {{ profile.verificationStatus }} Sesuai koreksi integritas <strong>Audit A8</strong>, seluruh
+              klaim metodologi kuantitatif/stokastik fiktif telah dihapus. Setiap proyek dipaparkan secara
+              jujur dengan memisahkan bukti yang benar-benar ada dari rencana lanjutan yang
+              <strong class="text-[#9A3412]">belum dilakukan</strong>.
             </p>
 
             <div class="mt-6 rounded-xl border border-[#E2DDD3] bg-white p-6">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#F2EFE9] pb-4">
                 <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#16423C]">
-                  Profil Akademik &amp; UVP (Sumber: P02 &amp; P03)
+                  Profil Akademik &amp; UVP Jujur (Sumber: P02 &amp; P03)
                 </div>
                 <span class="font-mono text-[10px] text-[#9A3412]">Rapor legalisir &amp; IELTS resmi belum diunggah</span>
               </div>
               <dl class="mt-4 grid gap-4 sm:grid-cols-3 text-xs">
                 <div class="rounded-lg bg-[#F9F8F5] p-3.5">
                   <dt class="font-mono text-[10px] uppercase tracking-wider text-[#78716C]">Informatika</dt>
-                  <dd class="mt-1 font-serif-display text-xl font-semibold text-[#141413]">{{ profile.informaticsScore }}</dd>
+                  <dd class="mt-1 font-serif-display text-lg font-semibold text-[#141413]">{{ profile.informaticsScore }}</dd>
                 </div>
                 <div class="rounded-lg bg-[#F9F8F5] p-3.5">
                   <dt class="font-mono text-[10px] uppercase tracking-wider text-[#78716C]">Matematika &amp; Sains</dt>
@@ -162,67 +167,142 @@ import { SensitivityChart, WeightedBarChart } from '../components/svg-charts';
               <p class="mt-4 rounded-lg border border-[#16423C]/20 bg-[#E8F1EF]/60 p-3.5 text-xs leading-relaxed text-[#1E3A36]">
                 <strong class="font-semibold text-[#141413]">Unique Value Proposition:</strong> {{ profile.uvp }}
               </p>
+            </div>
 
-              <div class="mt-5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#78716C]">
-                3 Portofolio Riset untuk Reframing Esai (Systems Thinking)
-              </div>
-              <div class="mt-3 grid gap-4 md:grid-cols-3">
-                @for (rp of profile.researchPortfolios; track rp.title) {
-                  <div class="rounded-lg border border-[#E2DDD3] bg-[#F9F8F5] p-4">
-                    <div class="font-serif-display text-sm font-semibold text-[#141413]">{{ rp.title }}</div>
-                    <p class="mt-1.5 text-xs leading-relaxed text-[#57534E]">{{ rp.reframing }}</p>
+            <div class="mt-6 space-y-5">
+              @for (rp of profile.researchPortfolios; track rp.id) {
+                <article class="rounded-xl border border-[#E2DDD3] bg-white p-6">
+                  <div class="flex flex-wrap items-start justify-between gap-2 border-b border-[#F2EFE9] pb-3">
+                    <h3 class="font-serif-display text-lg font-semibold text-[#141413]">{{ rp.title }}</h3>
+                    <span class="rounded border px-2 py-0.5 font-mono text-[10px] font-semibold"
+                      [class.border-[#1E3A5F]/30]="rp.verificationBadge === 'Sebagian Terverifikasi'"
+                      [class.bg-[#EBF0F5]]="rp.verificationBadge === 'Sebagian Terverifikasi'"
+                      [class.text-[#1E3A5F]]="rp.verificationBadge === 'Sebagian Terverifikasi'"
+                      [class.border-[#9A3412]/30]="rp.verificationBadge !== 'Sebagian Terverifikasi'"
+                      [class.bg-[#F9ECE7]]="rp.verificationBadge !== 'Sebagian Terverifikasi'"
+                      [class.text-[#9A3412]]="rp.verificationBadge !== 'Sebagian Terverifikasi'"
+                    >
+                      {{ rp.verificationBadge }}
+                    </span>
                   </div>
-                }
-              </div>
+                  <div class="mt-4 grid gap-4 text-xs leading-relaxed md:grid-cols-2">
+                    <div>
+                      <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#78716C]">1. Tujuan Asli</div>
+                      <p class="mt-1 text-[#44403C]">{{ rp.originalObjective }}</p>
+                    </div>
+                    <div>
+                      <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#78716C]">2. Pertanyaan Riset</div>
+                      <p class="mt-1 text-[#44403C]">{{ rp.researchQuestion }}</p>
+                    </div>
+                    <div>
+                      <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#78716C]">3. Metodologi Aktual</div>
+                      <p class="mt-1 text-[#44403C]">{{ rp.actualMethodology }}</p>
+                    </div>
+                    <div>
+                      <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#78716C]">4. Data &amp; Bukti Aktual</div>
+                      <p class="mt-1 text-[#44403C]">{{ rp.actualDataAndEvidence }}</p>
+                    </div>
+                    <div>
+                      <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#78716C]">5. Hasil yang Terbukti</div>
+                      <p class="mt-1 text-[#44403C]">{{ rp.demonstratedResults }}</p>
+                    </div>
+                    <div>
+                      <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#78716C]">6. Keterampilan Terbukti</div>
+                      <ul class="mt-1 space-y-0.5 text-[#44403C]">
+                        @for (sk of rp.skillsDeveloped; track sk) {
+                          <li>• {{ sk }}</li>
+                        }
+                      </ul>
+                    </div>
+                    <div>
+                      <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#16423C]">7. Relevansi IE / ISE</div>
+                      <p class="mt-1 text-[#44403C]">{{ rp.ieConnection }}</p>
+                    </div>
+                    <div>
+                      <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#1E3A5F]">8. Relevansi ME</div>
+                      <p class="mt-1 text-[#44403C]">{{ rp.meConnection }}</p>
+                    </div>
+                  </div>
+                  <div class="mt-4 rounded-lg border border-[#B45309]/30 bg-[#F9ECE7]/60 p-3 text-xs text-[#7C2D12]">
+                    <strong class="font-mono text-[10px] uppercase tracking-wider">9. Pengembangan Lanjutan (BELUM DILAKUKAN):</strong>
+                    <span class="ml-1">{{ rp.prospectiveExtensions }}</span>
+                  </div>
+                  <p class="mt-2 font-mono text-[10px] text-[#78716C]">{{ rp.sourceNote }}</p>
+                </article>
+              }
             </div>
           </section>
 
-          <!-- Bab 03 -->
+          <!-- Bab 03: 8 pathways -->
           <section id="bab-03" class="scroll-mt-24 border-t border-[#E2DDD3] pt-12">
             <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-[#16423C]">Bab 03</p>
             <h2 class="mt-1 font-serif-display text-3xl font-semibold text-[#141413]">
-              Perbandingan Tujuh Program Sasaran
+              Perbandingan {{ programCount }} Jalur Program Sasaran
             </h2>
-            <div class="mt-4 rounded-lg border border-[#9A3412]/30 bg-[#F9ECE7] p-4 text-xs leading-relaxed text-[#7C2D12]">
-              <strong>Koreksi Struktural NTU (Audit A2 · P01/P03):</strong> NTU tidak memiliki program S1 mandiri
-              <em>B.Eng. Industrial &amp; Systems Engineering</em>. Kode IEM di NTU merujuk pada
-              <em>Information Engineering and Media</em> (EEE), dan <em>Maritime Studies</em> bukan gelar B.Eng. IE.
-              Jalur rekayasa terdekat di NTU adalah <em>B.Eng. Mechanical Engineering</em> (spesialisasi Systems Engineering).
+            <div class="mt-4 grid gap-3 md:grid-cols-2">
+              <div class="rounded-lg border border-[#9A3412]/30 bg-[#F9ECE7] p-4 text-xs leading-relaxed text-[#7C2D12]">
+                <strong>Pemisahan NUS AUS vs. S&amp;T (Audit A4):</strong> Kedua beasiswa dievaluasi terpisah karena struktur
+                asrama, tiket awal, dan ikatan dinas sangat berbeda (AUS: 3 thn MOE TG; S&amp;T: <strong>bond 6 thn</strong> + MOE TG).
+              </div>
+              <div class="rounded-lg border border-[#9A3412]/30 bg-[#F9ECE7] p-4 text-xs leading-relaxed text-[#7C2D12]">
+                <strong>Koreksi Struktural NTU (Audit A2):</strong> NTU tidak memiliki S1 mandiri <em>B.Eng. ISE</em>.
+                Jalur rekayasa terdekat adalah <em>B.Eng. Mechanical Engineering</em> (spesialisasi Systems Engineering).
+              </div>
             </div>
 
             <div class="mt-6 overflow-x-auto rounded-xl border border-[#E2DDD3] bg-white">
-              <table class="w-full min-w-[740px] border-collapse text-left text-xs">
+              <table class="w-full min-w-[820px] border-collapse text-left text-xs">
                 <thead>
                   <tr class="border-b border-[#E2DDD3] bg-[#F2EFE9] font-mono text-[10px] uppercase tracking-wider text-[#57534E]">
-                    <th class="px-4 py-3">#</th>
-                    <th class="px-4 py-3">Universitas &amp; Program</th>
-                    <th class="px-4 py-3">Beasiswa Utama</th>
-                    <th class="px-4 py-3 text-right">Skor</th>
-                    <th class="px-4 py-3 text-right">Celah/thn</th>
-                    <th class="px-4 py-3">Status Kendala</th>
+                    <th class="px-3.5 py-3">#</th>
+                    <th class="px-3.5 py-3">Program &amp; Durasi Riil</th>
+                    <th class="px-3.5 py-3">Bond</th>
+                    <th class="px-3.5 py-3 text-right">Skor</th>
+                    <th class="px-3.5 py-3 text-right">Rutin/thn</th>
+                    <th class="px-3.5 py-3 text-right">Awal (1×)</th>
+                    <th class="px-3.5 py-3">Status &amp; Keyakinan</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-[#E2DDD3]">
                   @for (item of baselineRanked(); track item.id) {
                     <tr class="align-top">
-                      <td class="px-4 py-3 font-mono font-semibold text-[#78716C] tabular-nums">{{ item.rank }}</td>
-                      <td class="px-4 py-3">
+                      <td class="px-3.5 py-3 font-mono font-semibold text-[#78716C] tabular-nums">{{ item.rank }}</td>
+                      <td class="px-3.5 py-3">
                         <div class="font-semibold text-[#141413]">{{ item.university }} · {{ item.country }}</div>
                         <div class="text-[#57534E]">{{ item.program }}</div>
+                        <div class="mt-0.5 font-mono text-[10px] text-[#78716C]">{{ item.financial.totalYears }} thn total ({{ item.duration.durationNote }})</div>
                       </td>
-                      <td class="px-4 py-3 text-[#44403C]">{{ item.scholarshipName }}</td>
-                      <td class="px-4 py-3 text-right font-mono font-semibold text-[#141413] tabular-nums">{{ item.weightedScore.toFixed(2) }}</td>
-                      <td class="px-4 py-3 text-right font-mono tabular-nums"
-                        [class.text-[#16423C]]="item.financial.passesEmergencyCap"
+                      <td class="px-3.5 py-3 whitespace-nowrap font-mono text-[11px] font-semibold"
+                        [class.text-[#9A3412]]="item.bondYears >= 6"
+                        [class.text-[#44403C]]="item.bondYears > 0 && item.bondYears < 6"
+                        [class.text-[#16423C]]="item.bondYears === 0"
+                      >
+                        {{ item.bondYears }} thn
+                        @if (item.requiresWrittenConfirmation) {
+                          <div class="text-[9px] font-normal text-[#B45309]">Konfirmasi*</div>
+                        }
+                      </td>
+                      <td class="px-3.5 py-3 text-right font-mono font-semibold text-[#141413] tabular-nums">{{ item.weightedScore.toFixed(2) }}</td>
+                      <td class="px-3.5 py-3 text-right font-mono tabular-nums"
+                        [class.text-[#16423C]]="item.financial.annualGapIdr === 0"
+                        [class.text-[#B45309]]="item.financial.annualGapIdr > 0 && item.financial.passesEmergencyCap"
                         [class.text-[#9A3412]]="!item.financial.passesEmergencyCap"
                       >
                         {{ formatM(item.financial.annualGapIdr) }}
                       </td>
-                      <td class="px-4 py-3 font-mono text-[10px] font-semibold"
-                        [class.text-[#16423C]]="item.financial.passesEmergencyCap"
-                        [class.text-[#9A3412]]="!item.financial.passesEmergencyCap"
-                      >
-                        {{ item.financial.statusLabel }}
+                      <td class="px-3.5 py-3 text-right font-mono text-[#44403C] tabular-nums">
+                        {{ formatM(item.financial.initialSettlementGapIdr) }}
+                      </td>
+                      <td class="px-3.5 py-3">
+                        <div class="font-mono text-[10px] font-semibold"
+                          [class.text-[#16423C]]="item.eligibleForPrimary"
+                          [class.text-[#9A3412]]="!item.eligibleForPrimary"
+                        >
+                          {{ item.financial.statusLabel }}
+                        </div>
+                        <div class="mt-0.5 font-mono text-[9.5px] text-[#78716C]">
+                          Keyakinan: {{ item.confidenceSummary.overall }} · {{ item.eligibleForPrimary ? 'Layak Primer' : 'Defisit' }}
+                        </div>
                       </td>
                     </tr>
                   }
@@ -238,66 +318,74 @@ import { SensitivityChart, WeightedBarChart } from '../components/svg-charts';
               Strategi Portofolio Beasiswa Berlapis
             </h2>
             <div class="mt-6 grid gap-5 md:grid-cols-3">
-              <div class="rounded-xl border border-[#E2DDD3] bg-white p-5">
-                <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#16423C]">Lapis 1 · Utama</div>
-                <h3 class="mt-2 font-serif-display text-lg font-semibold text-[#141413]">NUS S&amp;T &amp; MEXT Gakubu</h3>
-                <p class="mt-2 text-xs leading-relaxed text-[#57534E]">
-                  Dua skema yang paling realistis menahan celah biaya di bawah Rp 20 jt/tahun tanpa asumsi
-                  kerja paruh waktu. MEXT bahkan bebas ikatan dinas.
+              <div class="rounded-xl border border-[#16423C]/40 bg-[#E8F1EF]/60 p-5">
+                <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#16423C]">Lapis 1 · Utama (Rp 0 Rutin)</div>
+                <h3 class="mt-2 font-serif-display text-lg font-semibold text-[#141413]">MEXT Gakubu (5 Thn)</h3>
+                <p class="mt-2 text-xs leading-relaxed text-[#44403C]">
+                  Satu-satunya jalur dengan defisit operasional rutin Rp 0/thn dan 0 tahun bond. Tetap butuh buffer
+                  kedatangan satu kali ±Rp 10,2 jt di luar tiket resmi.
                 </p>
               </div>
-              <div class="rounded-xl border border-[#E2DDD3] bg-white p-5">
-                <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#1E3A5F]">Lapis 2 · Sekunder</div>
-                <h3 class="mt-2 font-serif-display text-lg font-semibold text-[#141413]">NTU AUS &amp; Taiwan MOE</h3>
-                <p class="mt-2 text-xs leading-relaxed text-[#57534E]">
-                  Dipertahankan untuk menjaga peluang diterima sekaligus mengantisipasi risiko penolakan di Lapis 1.
-                  Wajib menghitung ulang selisih asrama dan bahasa.
+              <div class="rounded-xl border border-[#1E3A5F]/35 bg-[#EBF0F5]/60 p-5">
+                <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#1E3A5F]">Lapis 2 · Sekunder (Bersyarat)</div>
+                <h3 class="mt-2 font-serif-display text-lg font-semibold text-[#141413]">NUS AUS / S&amp;T &amp; NCKU</h3>
+                <p class="mt-2 text-xs leading-relaxed text-[#44403C]">
+                  NUS ISE unggul secara akademik tetapi berdefisit ±Rp 23,5 jt (S&amp;T, bond 6 thn) hingga ±Rp 35,4 jt (AUS)
+                  pada asrama standar S$4.500/thn. NCKU defisit ±Rp 17,8 jt/thn (memakan buffer darurat).
                 </p>
               </div>
-              <div class="rounded-xl border border-[#E2DDD3] bg-white p-5">
-                <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#9A3412]">Lapis 3 · Bersyarat / Ditolak</div>
+              <div class="rounded-xl border border-[#9A3412]/30 bg-[#F9ECE7]/60 p-5">
+                <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#9A3412]">Lapis 3 · Ditolak Tanpa Sponsor</div>
                 <h3 class="mt-2 font-serif-display text-lg font-semibold text-[#141413]">KAIST, BME &amp; KIT</h3>
-                <p class="mt-2 text-xs leading-relaxed text-[#57534E]">
-                  KAIST &amp; BME menyisakan celah biaya hidup riil tanpa dana tambahan. KIT Jerman ditolak
-                  keras karena tidak ada beasiswa penuh S1 dan wajib Sperrkonto €11.904/thn.
+                <p class="mt-2 text-xs leading-relaxed text-[#44403C]">
+                  KAIST (±Rp 46,4 jt/thn), BME 3,5 thn (±Rp 124,4 jt/thn), dan KIT (±Rp 337,7 jt/thn + Sperrkonto €11.904)
+                  tidak layak tanpa sponsor eksternal terdokumentasi.
                 </p>
               </div>
             </div>
           </section>
 
-          <!-- Bab 05: FX Stress Test -->
+          <!-- Bab 05: Multi-point FX Stress Test (+5/+10/+15%) -->
           <section id="bab-05" class="scroll-mt-24 border-t border-[#E2DDD3] pt-12">
             <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-[#16423C]">Bab 05</p>
             <h2 class="mt-1 font-serif-display text-3xl font-semibold text-[#141413]">
-              Uji Stres Kurs (+10% Depresiasi Rupiah)
+              Uji Stres Kurs (+5% / +10% / +15%) &amp; Total Durasi Riil
             </h2>
             <p class="mt-3 text-sm text-[#57534E]">
-              Menguji ketahanan celah biaya operasional 1 tahun dan 4 tahun apabila Rupiah melemah 10%
-              terhadap mata uang asing selama masa studi.
+              Kumulatif dihitung memakai <strong>durasi aktual masing-masing program</strong> (MEXT 5 thn, BME 3,5 thn,
+              KIT 4 thn, lainnya 4 thn) ditambah celah biaya kedatangan satu kali — bukan perkalian seragam ×4.
             </p>
             <div class="mt-6 overflow-x-auto rounded-xl border border-[#E2DDD3] bg-white">
-              <table class="w-full min-w-[660px] border-collapse text-left text-xs tabular-nums">
+              <table class="w-full min-w-[780px] border-collapse text-left text-xs tabular-nums">
                 <thead>
                   <tr class="border-b border-[#E2DDD3] bg-[#F2EFE9] font-mono text-[10px] uppercase tracking-wider text-[#57534E]">
-                    <th class="px-4 py-3">Program</th>
-                    <th class="px-4 py-3 text-right">Celah Dasar / thn</th>
-                    <th class="px-4 py-3 text-right">Kurs +10% / thn</th>
-                    <th class="px-4 py-3 text-right">Total 4 Thn (+10%)</th>
-                    <th class="px-4 py-3">Batas Rp 20 jt</th>
+                    <th class="px-3.5 py-3">Program (Durasi)</th>
+                    <th class="px-3.5 py-3 text-right">0% / thn</th>
+                    <th class="px-3.5 py-3 text-right">+5% / thn</th>
+                    <th class="px-3.5 py-3 text-right">+10% / thn</th>
+                    <th class="px-3.5 py-3 text-right">+15% / thn</th>
+                    <th class="px-3.5 py-3 text-right">Total Durasi (+10%)</th>
+                    <th class="px-3.5 py-3">Status (+10%)</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-[#E2DDD3]">
                   @for (row of stressRows(); track row.id) {
                     <tr>
-                      <td class="px-4 py-3 font-semibold text-[#141413]">{{ row.university }}</td>
-                      <td class="px-4 py-3 text-right text-[#44403C]">{{ formatM(row.baseGap) }}</td>
-                      <td class="px-4 py-3 text-right font-semibold text-[#141413]">{{ formatM(row.shockGap) }}</td>
-                      <td class="px-4 py-3 text-right text-[#57534E]">{{ formatM(row.fourYearShock) }}</td>
-                      <td class="px-4 py-3 font-mono text-[10px] font-semibold"
-                        [class.text-[#16423C]]="row.passesShock"
-                        [class.text-[#9A3412]]="!row.passesShock"
+                      <td class="px-3.5 py-3 font-semibold text-[#141413]">
+                        {{ row.university }}
+                        <span class="ml-1 font-mono text-[10px] font-normal text-[#78716C]">({{ row.totalYears }} thn)</span>
+                      </td>
+                      <td class="px-3.5 py-3 text-right text-[#44403C]">{{ formatM(row.gap0) }}</td>
+                      <td class="px-3.5 py-3 text-right text-[#44403C]">{{ formatM(row.gap5) }}</td>
+                      <td class="px-3.5 py-3 text-right font-semibold text-[#141413]">{{ formatM(row.gap10) }}</td>
+                      <td class="px-3.5 py-3 text-right text-[#44403C]">{{ formatM(row.gap15) }}</td>
+                      <td class="px-3.5 py-3 text-right text-[#57534E]">{{ formatM(row.cumTotal10) }}</td>
+                      <td class="px-3.5 py-3 font-mono text-[10px] font-semibold"
+                        [class.text-[#16423C]]="row.tier10 === 'Sustainable'"
+                        [class.text-[#B45309]]="row.tier10 === 'Conditional'"
+                        [class.text-[#9A3412]]="row.tier10 === 'Not Financially Viable'"
                       >
-                        {{ row.passesShock ? 'LOLOS' : 'LEWAT BATAS' }}
+                        {{ row.tier10 === 'Conditional' ? 'BERSYARAT' : (row.tier10 === 'Sustainable' ? 'AMAN' : 'TIDAK LAYAK') }}
                       </td>
                     </tr>
                   }
@@ -314,79 +402,126 @@ import { SensitivityChart, WeightedBarChart } from '../components/svg-charts';
             </h2>
             <p class="mt-4 text-sm leading-7 text-[#44403C]">
               Isu paling sensitif bagi jalur Singapura adalah kenaikan ambang gaji kualifikasi
-              <strong>Employment Pass (EP)</strong> bagi usia ≤23 tahun dari S$5.600 (2026) menjadi
-              <strong>S$6.000/bulan mulai 1 Januari 2027</strong>, sementara median gaji kotor lulusan
-              baru NUS ISE berada di S$5.000 (P75 S$5.600) dan NTU ME di S$4.500. Artinya,
-              mahasiswa tidak boleh mengandalkan nilai IPK semata — magang MNC, portofolio optimasi/AI,
-              dan kemampuan teknis bernilai tinggi wajib dibangun sejak Tahun ke-2.
+              <strong>Employment Pass (EP)</strong> bagi usia ≤23 tahun menjadi
+              <strong>S$6.000/bulan mulai 1 Januari 2027</strong> (keuangan: S$6.600), sementara median gaji kotor
+              lulusan baru NUS ISE berada di ~S$5.000 (P75 S$5.600) dan NTU ME di ~S$4.500. Bond 3 tahun (MOE TG)
+              atau 6 tahun (NUS S&amp;T) <strong>tidak menjamin pekerjaan</strong>; mahasiswa wajib membangun
+              pengalaman magang MNC dan keterampilan kuantitatif sejak Tahun ke-2.
             </p>
           </section>
 
-          <!-- Bab 07: Weighted Matrix & Sensitivity -->
+          <!-- Bab 07: Weighted Matrix, Rubrics & Sensitivity -->
           <section id="bab-07" class="scroll-mt-24 border-t border-[#E2DDD3] pt-12">
             <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-[#16423C]">Bab 07</p>
             <h2 class="mt-1 font-serif-display text-3xl font-semibold text-[#141413]">
-              Matriks Keputusan Terbobot &amp; Analisis Sensitivitas
+              Rubrik Penilaian, Skor Terbobot &amp; Analisis Sensitivitas
             </h2>
             <div class="mt-6 rounded-xl border border-[#E2DDD3] bg-white p-6">
               <div class="mb-3 font-mono text-[10px] uppercase tracking-wider text-[#78716C]">
-                Peringkat Skor Baseline (Skala 1–10 · Hijau = Peringkat #1 &amp; Lolos Batas Darurat)
+                Peringkat Skor Baseline (Skala 1–10 · Hijau = Layak Primer #1 · Merah Karat = Defisit / Gagal Kendala)
               </div>
               <app-weighted-bar-chart [programs]="baselineRanked()" />
             </div>
             <div class="mt-6 rounded-xl border border-[#E2DDD3] bg-white p-6">
               <div class="mb-3 font-mono text-[10px] uppercase tracking-wider text-[#78716C]">
-                Stabilitas Peringkat di Empat Skenario Bobot Berbeda
+                Stabilitas Peringkat di Empat Skenario Bobot Berbeda (Termasuk NUS AUS vs S&amp;T Terpisah)
               </div>
               <app-sensitivity-chart [data]="sensitivityData()" />
+              <div class="mt-4 grid gap-3 border-t border-[#F2EFE9] pt-4 text-xs sm:grid-cols-2">
+                @for (preset of sensitivityRows(); track preset.id) {
+                  <div class="rounded-lg bg-[#F9F8F5] p-3">
+                    <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#16423C]">{{ preset.label }}</div>
+                    <div class="mt-1 text-[#141413]">
+                      <strong>#1 Tanpa Filter:</strong> {{ preset.topName }} ({{ preset.topScore.toFixed(2) }})
+                    </div>
+                    <div class="text-[#16423C]">
+                      <strong>#1 Layak Primer:</strong> {{ preset.topEligibleName }} ({{ preset.topEligibleScore !== null ? preset.topEligibleScore.toFixed(2) : '—' }})
+                    </div>
+                  </div>
+                }
+              </div>
             </div>
+
+            <!-- Scoring Rubrics -->
+            <div class="mt-6 rounded-xl border border-[#E2DDD3] bg-white p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="font-serif-display text-lg font-semibold text-[#141413]">
+                  Rubrik Penilaian 8 Kriteria (Skala 1–10)
+                </h3>
+                <button
+                  type="button"
+                  (click)="showRubrics.set(!showRubrics())"
+                  class="rounded-md border border-[#E2DDD3] bg-[#F9F8F5] px-3 py-1.5 font-mono text-[11px] font-medium text-[#141413] cursor-pointer hover:bg-[#F2EFE9]"
+                >
+                  {{ showRubrics() ? 'Sembunyikan Rubrik' : 'Tampilkan Semua Rubrik' }}
+                </button>
+              </div>
+              @if (showRubrics()) {
+                <div class="mt-4 grid gap-4 md:grid-cols-2">
+                  @for (key of criterionKeys; track key) {
+                    <div class="rounded-lg border border-[#E2DDD3] bg-[#F9F8F5] p-4">
+                      <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#1E3A5F]">
+                        {{ criterionLabels[key] }}
+                      </div>
+                      <dl class="mt-2 space-y-1.5 text-[11px] leading-relaxed">
+                        @for (band of rubrics[key]; track band.range) {
+                          <div class="flex gap-2">
+                            <dt class="w-10 shrink-0 font-mono font-semibold text-[#141413]">{{ band.range }}</dt>
+                            <dd class="text-[#44403C]">{{ band.definition }}</dd>
+                          </div>
+                        }
+                      </dl>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+
             <div class="mt-4 text-right">
               <a routerLink="/lab" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#16423C] underline underline-offset-4">
-                <span>Uji bobot buatan sendiri di Decision Lab</span>
+                <span>Uji bobot, dana tambahan &amp; bukti per kriteria di Decision Lab</span>
                 <mat-icon class="!h-4 !w-4 !text-[16px]">arrow_forward</mat-icon>
               </a>
             </div>
           </section>
 
-          <!-- Bab 08: Strategic Recommendations -->
+          <!-- Bab 08: Strategic Recommendations from Single Source -->
           <section id="bab-08" class="scroll-mt-24 border-t border-[#E2DDD3] pt-12">
             <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-[#16423C]">Bab 08</p>
             <h2 class="mt-1 font-serif-display text-3xl font-semibold text-[#141413]">
-              Rekomendasi Strategis Resmi
+              Rekomendasi Strategis Resmi (Setelah Audit)
             </h2>
             <div class="mt-6 grid gap-6 md:grid-cols-2">
-              <div class="rounded-xl border border-[#16423C]/40 bg-[#E8F1EF] p-6">
-                <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#16423C]">Rekomendasi Utama (Bersyarat)</div>
-                <h3 class="mt-2 font-serif-display text-xl font-semibold text-[#141413]">NUS · B.Eng. ISE + S&amp;T Scholarship</h3>
-                <p class="mt-2 text-sm leading-relaxed text-[#44403C]">
-                  Kombinasi terbaik untuk kecocokan kurikulum ISE murni, pengantar Inggris, akreditasi
-                  Washington Accord, dan kelulusan batas biaya Rp 20 jt/thn apabila berhasil meraih S&amp;T.
-                </p>
-              </div>
-              <div class="rounded-xl border border-[#1E3A5F]/40 bg-[#EBF0F5] p-6">
-                <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#1E3A5F]">Rekomendasi Sekunder (Teraman)</div>
-                <h3 class="mt-2 font-serif-display text-xl font-semibold text-[#141413]">Jepang · MEXT Gakubu (IPA-A)</h3>
-                <p class="mt-2 text-sm leading-relaxed text-[#44403C]">
-                  Opsi paling aman secara finansial dan bebas ikatan dinas. Memerlukan komitmen penuh
-                  menghadapi ujian tertulis Kedutaan serta penguasaan Bahasa Jepang selama 5 tahun studi.
-                </p>
-              </div>
-              <div class="rounded-xl border border-[#E2DDD3] bg-white p-6">
-                <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#57534E]">Kontingensi Nol Utang</div>
-                <h3 class="mt-2 font-serif-display text-xl font-semibold text-[#141413]">PTN Top Indonesia (UI / ITB / UGM)</h3>
-                <p class="mt-2 text-sm leading-relaxed text-[#44403C]">
-                  Jika tidak ada beasiswa luar negeri yang memenuhi batas Rp 20 jt/thn, menempuh S1 Teknik
-                  Industri di PTN terbaik Indonesia lalu membidik S2 Jerman/Eropa adalah jalur paling rasional.
-                </p>
-              </div>
-              <div class="rounded-xl border border-[#9A3412]/40 bg-[#F9ECE7] p-6">
-                <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#9A3412]">Ditolak (Kendala Finansial Keras)</div>
-                <h3 class="mt-2 font-serif-display text-xl font-semibold text-[#141413]">Jerman S1 · KIT Karlsruhe</h3>
-                <p class="mt-2 text-sm leading-relaxed text-[#44403C]">
-                  Kebutuhan Sperrkonto €11.904/thn + €3.000/thn tuition tanpa beasiswa penuh S1 melanggar batas
-                  finansial keluarga lebih dari 15× lipat. Simpan Jerman sebagai sasaran S2.
-                </p>
-              </div>
+              @for (rec of recommendations; track rec.tier) {
+                <article class="rounded-xl border p-6"
+                  [class.border-[#16423C]/40]="rec.tier === 'Primary'"
+                  [class.bg-[#E8F1EF]]="rec.tier === 'Primary'"
+                  [class.border-[#1E3A5F]/40]="rec.tier === 'Secondary'"
+                  [class.bg-[#EBF0F5]]="rec.tier === 'Secondary'"
+                  [class.border-[#E2DDD3]]="rec.tier === 'Contingency'"
+                  [class.bg-white]="rec.tier === 'Contingency'"
+                  [class.border-[#9A3412]/40]="rec.tier === 'Rejected'"
+                  [class.bg-[#F9ECE7]]="rec.tier === 'Rejected'"
+                >
+                  <div class="font-mono text-[10px] font-semibold uppercase tracking-wider"
+                    [class.text-[#16423C]]="rec.tier === 'Primary'"
+                    [class.text-[#1E3A5F]]="rec.tier === 'Secondary'"
+                    [class.text-[#57534E]]="rec.tier === 'Contingency'"
+                    [class.text-[#9A3412]]="rec.tier === 'Rejected'"
+                  >
+                    {{ rec.badge }}
+                  </div>
+                  <h3 class="mt-2 font-serif-display text-xl font-semibold text-[#141413]">{{ rec.title }}</h3>
+                  <p class="mt-1 font-mono text-[11px] text-[#57534E]">{{ rec.subtitle }}</p>
+                  <p class="mt-3 text-sm leading-relaxed text-[#44403C]">{{ rec.rationale }}</p>
+                  <p class="mt-3 text-xs leading-relaxed text-[#44403C]">
+                    <strong class="text-[#141413]">Syarat:</strong> {{ rec.conditions }}
+                  </p>
+                  <p class="mt-2 text-xs leading-relaxed text-[#57534E]">
+                    <strong class="text-[#141413]">Risiko &amp; Mitigasi:</strong> {{ rec.keyRiskAndMitigation }}
+                  </p>
+                </article>
+              }
             </div>
           </section>
 
@@ -415,7 +550,7 @@ import { SensitivityChart, WeightedBarChart } from '../components/svg-charts';
             <div class="mt-8 grid gap-6 md:grid-cols-2">
               <div class="rounded-xl border border-[#1E3A5F]/30 bg-white p-6">
                 <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#1E3A5F]">
-                  Playbook Taktis NUS · ABA &amp; Wawancara (P02)
+                  Playbook Taktis NUS · ABA &amp; Wawancara (P02 + Koreksi A4/A8)
                 </div>
                 <ul class="mt-3 space-y-2.5 text-xs leading-relaxed text-[#44403C]">
                   @for (tip of profile.nusPlaybook; track $index) {
@@ -428,7 +563,7 @@ import { SensitivityChart, WeightedBarChart } from '../components/svg-charts';
               </div>
               <div class="rounded-xl border border-[#16423C]/30 bg-white p-6">
                 <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#16423C]">
-                  Playbook Taktis NTU · 2-Portal &amp; Referee (P03)
+                  Playbook Taktis NTU · 2-Portal &amp; Referee (P03 + Koreksi A2/A8)
                 </div>
                 <ul class="mt-3 space-y-2.5 text-xs leading-relaxed text-[#44403C]">
                   @for (tip of profile.ntuPlaybook; track $index) {
@@ -481,7 +616,7 @@ import { SensitivityChart, WeightedBarChart } from '../components/svg-charts';
                   Unduh Edisi Lengkap Volume 02
                 </div>
                 <p class="mt-1 text-xs text-[#44403C]">
-                  11 halaman A4 · Termasuk grafik sensitivitas, tabel stres kurs, dan lampiran register konflik.
+                  {{ vol2Meta.pages }} halaman A4 · {{ vol2Meta.sizeLabel }} · Termasuk rubrik 8 kriteria, uji stres +5/+10/+15%, dan register audit A1–A{{ auditCount }}.
                 </p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
@@ -515,17 +650,25 @@ export class Pathway {
   protected readonly roadmap = ROADMAP_2028;
   protected readonly questions = SEVEN_DECISION_QUESTIONS;
   protected readonly profile = STUDENT_PROFILE_AUDIT;
+  protected readonly recommendations = STRATEGIC_RECOMMENDATIONS;
+  protected readonly programCount = PROGRAM_EVALUATIONS.length;
+  protected readonly auditCount = CONFLICT_AUDIT.length;
+  protected readonly criterionKeys = CRITERION_KEYS;
+  protected readonly criterionLabels = CRITERION_LABELS;
+  protected readonly rubrics = SCORING_RUBRICS;
+  protected readonly vol2Meta = SHOWROOM_DOCUMENTS.find((d) => d.id === 'vol2')!;
 
   protected readonly openQuestionIndex = signal<number | null>(0);
+  protected readonly showRubrics = signal(false);
 
   protected readonly chapters = [
     { id: 'bab-01', num: '01', title: 'Profil Keputusan' },
-    { id: 'bab-02', num: '02', title: 'Akademik' },
-    { id: 'bab-03', num: '03', title: '7 Program' },
+    { id: 'bab-02', num: '02', title: 'Riset Jujur' },
+    { id: 'bab-03', num: '03', title: '8 Jalur' },
     { id: 'bab-04', num: '04', title: 'Beasiswa' },
     { id: 'bab-05', num: '05', title: 'Uji Stres Kurs' },
     { id: 'bab-06', num: '06', title: 'Karier & Visa' },
-    { id: 'bab-07', num: '07', title: 'Sensitivitas' },
+    { id: 'bab-07', num: '07', title: 'Rubrik & Sens.' },
     { id: 'bab-08', num: '08', title: 'Rekomendasi' },
     { id: 'bab-09', num: '09', title: 'Blueprint' },
     { id: 'bab-10', num: '10', title: '7 Pertanyaan' },
@@ -535,24 +678,36 @@ export class Pathway {
     evaluatePrograms(PROGRAM_EVALUATIONS, WEIGHT_PRESETS.baseline.weights, 'fully_funded', 0, false),
   );
 
-  protected readonly stressRows = computed(() => {
-    const base = evaluatePrograms(PROGRAM_EVALUATIONS, WEIGHT_PRESETS.baseline.weights, 'fully_funded', 0, false);
-    const shock = evaluatePrograms(PROGRAM_EVALUATIONS, WEIGHT_PRESETS.baseline.weights, 'fully_funded', 10, false);
-    const shockMap = new Map(shock.map((s) => [s.id, s]));
-    return base.map((b) => {
-      const s = shockMap.get(b.id)!;
+  protected readonly stressRows = computed(() =>
+    this.baselineRanked().map((item) => {
+      const series = calculateFxStressSeries(item, 'fully_funded', EMERGENCY_RESERVE_ANNUAL_IDR, 0);
       return {
-        id: b.id,
-        university: b.university,
-        baseGap: b.financial.annualGapIdr,
-        shockGap: s.financial.annualGapIdr,
-        fourYearShock: s.financial.fourYearGapIdr,
-        passesShock: s.financial.passesEmergencyCap,
+        id: item.id,
+        university: item.university,
+        totalYears: item.financial.totalYears,
+        gap0: series[0].annualGapIdr,
+        gap5: series[1].annualGapIdr,
+        gap10: series[2].annualGapIdr,
+        gap15: series[3].annualGapIdr,
+        cumTotal10: series[2].cumulativeTotalGapIdr,
+        tier10: series[2].statusTier,
       };
-    });
-  });
+    }),
+  );
 
   protected readonly sensitivityData = computed(() => runSensitivityAnalysis(PROGRAM_EVALUATIONS));
+
+  protected readonly sensitivityRows = computed(() => {
+    const data = this.sensitivityData();
+    return (['baseline', 'funding_first', 'career_first', 'academic_first'] as const).map((id) => ({
+      id,
+      label: WEIGHT_PRESETS[id].label,
+      topName: data[id].topName.split(' — ')[0],
+      topScore: data[id].topScore,
+      topEligibleName: data[id].topEligibleName.split(' — ')[0],
+      topEligibleScore: data[id].topEligibleScore,
+    }));
+  });
 
   protected toggleQuestion(idx: number): void {
     this.openQuestionIndex.update((curr) => (curr === idx ? null : idx));

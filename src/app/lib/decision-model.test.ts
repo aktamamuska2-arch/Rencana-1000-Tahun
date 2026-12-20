@@ -1,171 +1,239 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 import {
+  CITATIONS,
+  CONFLICT_AUDIT,
+  PROGRAM_EVALUATIONS,
+  SCHOLARSHIPS,
+  STUDENT_PROFILE_AUDIT,
+} from '../data/handbook-data';
+import {
+  CRITERION_KEYS,
+  EMERGENCY_RESERVE_ANNUAL_IDR,
+  SCORING_RUBRICS,
   WEIGHT_PRESETS,
-  normalizeWeights,
-  calculateWeightedScore,
   calculateFinancialBreakdown,
+  calculateFxStressSeries,
+  calculateWeightedScore,
   evaluatePrograms,
+  normalizeWeights,
   runSensitivityAnalysis,
-  type ProgramEvaluationInput,
+  summarizeConfidence,
 } from './decision-model';
 
-const SAMPLE_PROGRAMS: ProgramEvaluationInput[] = [
-  {
-    id: 'nus-ise',
-    university: 'NUS',
-    program: 'BEng ISE',
-    country: 'Singapore',
-    scholarshipName: 'S&T Undergraduate Scholarship',
-    confidence: 'Tinggi',
-    scores: {
-      scholarshipFeasibility: 6.5,
-      financialSustainability: 8.8,
-      academicCompatibility: 9.6,
-      employmentPathway: 9.0,
-      immigrationAuthorization: 7.4,
-      industrialExposure: 9.4,
-      languageAccessibility: 9.5,
-      safetyQualityOfLife: 9.5,
-    },
-    currency: 'SGD',
-    fxToIdr: 14150,
-    annualTuitionLocal: 18050,
-    annualLivingLocal: 6000,
-    annualHousingLocal: 4500,
-    annualInsuranceAndVisaLocal: 600,
-    annualTravelAndMiscLocal: 700,
-    scholarshipTuitionCoverageRatio: 1,
-    scholarshipStipendAnnualLocal: 6000,
-    scholarshipHousingAnnualLocal: 4500,
-    scholarshipTravelOneOffLocal: 1950,
-    hasHardFinancialPassUnderFullAward: true,
-    hardConstraintNote: 'Pass if S&T awarded',
-    unresolvedNote: '2027 EP floor hike',
-    mainDownside: '3-year bond & competition',
-  },
-  {
-    id: 'jp-mext',
-    university: 'Japan (MEXT)',
-    program: 'Gakubu ME/Systems',
-    country: 'Japan',
-    scholarshipName: 'MEXT Undergraduate',
-    confidence: 'Tinggi',
-    scores: {
-      scholarshipFeasibility: 6.8,
-      financialSustainability: 9.8,
-      academicCompatibility: 7.2,
-      employmentPathway: 8.0,
-      immigrationAuthorization: 7.8,
-      industrialExposure: 8.2,
-      languageAccessibility: 4.5,
-      safetyQualityOfLife: 9.2,
-    },
-    currency: 'JPY',
-    fxToIdr: 113,
-    annualTuitionLocal: 535800,
-    annualLivingLocal: 768000,
-    annualHousingLocal: 492000,
-    annualInsuranceAndVisaLocal: 35000,
-    annualTravelAndMiscLocal: 60000,
-    scholarshipTuitionCoverageRatio: 1,
-    scholarshipStipendAnnualLocal: 1404000,
-    scholarshipHousingAnnualLocal: 0,
-    scholarshipTravelOneOffLocal: 150000,
-    hasHardFinancialPassUnderFullAward: true,
-    hardConstraintNote: 'Zero bond full funding',
-    unresolvedNote: 'University placement varies',
-    mainDownside: 'Japanese language barrier',
-  },
-  {
-    id: 'de-kit',
-    university: 'KIT',
-    program: 'BSc Wirtschaftsingenieurwesen',
-    country: 'Germany',
-    scholarshipName: 'No Full Undergrad Grant',
-    confidence: 'Tinggi',
-    scores: {
-      scholarshipFeasibility: 1.5,
-      financialSustainability: 2.5,
-      academicCompatibility: 8.5,
-      employmentPathway: 8.6,
-      immigrationAuthorization: 9.4,
-      industrialExposure: 9.0,
-      languageAccessibility: 3.5,
-      safetyQualityOfLife: 8.7,
-    },
-    currency: 'EUR',
-    fxToIdr: 19650,
-    annualTuitionLocal: 3000,
-    annualLivingLocal: 6504,
-    annualHousingLocal: 5400,
-    annualInsuranceAndVisaLocal: 1500,
-    annualTravelAndMiscLocal: 1200,
-    scholarshipTuitionCoverageRatio: 0,
-    scholarshipStipendAnnualLocal: 0,
-    scholarshipHousingAnnualLocal: 0,
-    scholarshipTravelOneOffLocal: 0,
-    hasHardFinancialPassUnderFullAward: false,
-    hardConstraintNote: 'Fails blocked account requirement',
-    unresolvedNote: 'DAAD rarely funds BSc',
-    mainDownside: 'Self-funding >Rp 300jt/yr',
-  },
-];
+describe('Decision Model & Evidence Integrity Suite', () => {
+  it('normalizes arbitrary weights to exactly 100 and falls back evenly on zeros', () => {
+    const raw = {
+      scholarshipFeasibility: 2,
+      financialSustainability: 2,
+      academicCompatibility: 1,
+      employmentPathway: 1,
+      immigrationAuthorization: 1,
+      industrialExposure: 1,
+      languageAccessibility: 1,
+      safetyQualityOfLife: 1,
+    };
+    const norm = normalizeWeights(raw);
+    const total = CRITERION_KEYS.reduce((s, k) => s + norm[k], 0);
+    assert.ok(Math.abs(total - 100) < 1e-6);
 
-test('normalizeWeights sums cleanly to 100', () => {
-  const norm = normalizeWeights(WEIGHT_PRESETS.baseline.weights);
-  const total = Object.values(norm).reduce((a, b) => a + b, 0);
-  assert.ok(Math.abs(total - 100) < 0.0001);
-});
+    const zero = Object.fromEntries(CRITERION_KEYS.map((k) => [k, 0])) as typeof raw;
+    const eq = normalizeWeights(zero);
+    const eqTotal = CRITERION_KEYS.reduce((s, k) => s + eq[k], 0);
+    assert.ok(Math.abs(eqTotal - 100) < 1e-6);
+    assert.ok(Math.abs(eq.scholarshipFeasibility - 12.5) < 1e-6);
+  });
 
-test('calculateWeightedScore produces exact manual calculation', () => {
-  const nus = SAMPLE_PROGRAMS[0];
-  const score = calculateWeightedScore(nus.scores, WEIGHT_PRESETS.baseline.weights);
-  const expected =
-    6.5 * 0.2 +
-    8.8 * 0.2 +
-    9.6 * 0.15 +
-    9.0 * 0.15 +
-    7.4 * 0.1 +
-    9.4 * 0.1 +
-    9.5 * 0.05 +
-    9.5 * 0.05;
-  assert.equal(score, Math.round(expected * 100) / 100);
-});
+  it('computes weighted scores accurately within 0..10', () => {
+    const perfect = Object.fromEntries(CRITERION_KEYS.map((k) => [k, 10])) as typeof WEIGHT_PRESETS.baseline.weights;
+    assert.ok(Math.abs(calculateWeightedScore(perfect, WEIGHT_PRESETS.baseline.weights) - 10) < 1e-6);
+  });
 
-test('calculateFinancialBreakdown respects FX shock and emergency cap', () => {
-  const kit = SAMPLE_PROGRAMS[2];
-  const baseFin = calculateFinancialBreakdown(kit, 'fully_funded', 0);
-  const shockFin = calculateFinancialBreakdown(kit, 'fully_funded', 10);
-  assert.equal(baseFin.passesEmergencyCap, false);
-  assert.equal(baseFin.statusLabel, 'Gagal Kendala Keras');
-  assert.ok(shockFin.annualGapIdr > baseFin.annualGapIdr);
+  it('separates NUS S&T (6-yr bond + written confirmation) from NUS AUS (3-yr MOE TG) with no employment guarantee', () => {
+    const st = PROGRAM_EVALUATIONS.find((p) => p.id === 'nus-ise-st');
+    const aus = PROGRAM_EVALUATIONS.find((p) => p.id === 'nus-ise-aus');
+    assert.ok(st && aus, 'Both nus-ise-st and nus-ise-aus must exist');
+    assert.equal(st.bondYears, 6);
+    assert.equal(st.requiresWrittenConfirmation, true);
+    assert.equal(st.employmentGuaranteed, false);
+    assert.equal(aus.bondYears, 3);
+    assert.equal(aus.employmentGuaranteed, false);
 
-  const nusFull = calculateFinancialBreakdown(SAMPLE_PROGRAMS[0], 'fully_funded', 0);
-  assert.equal(nusFull.passesEmergencyCap, true);
+    const stSch = SCHOLARSHIPS.find((s) => s.id === 'nus-st');
+    assert.ok(stSch);
+    assert.equal(stSch.bondYears, 6);
+    assert.equal(stSch.confirmationStatus, 'Perlu Konfirmasi Resmi');
+  });
 
-  const nusRejected = calculateFinancialBreakdown(SAMPLE_PROGRAMS[0], 'scholarship_rejected', 0);
-  assert.equal(nusRejected.passesEmergencyCap, false);
-});
+  it('uses actual programme-specific durations (MEXT 5, BME 3.5, KIT 4, others 4)', () => {
+    const mext = PROGRAM_EVALUATIONS.find((p) => p.id === 'jp-mext')!;
+    const bme = PROGRAM_EVALUATIONS.find((p) => p.id === 'hu-bme')!;
+    const kit = PROGRAM_EVALUATIONS.find((p) => p.id === 'de-kit')!;
+    const ncku = PROGRAM_EVALUATIONS.find((p) => p.id === 'tw-ncku')!;
 
-test('evaluatePrograms filters hard constraints and ranks descending', () => {
-  const unfiltered = evaluatePrograms(SAMPLE_PROGRAMS, WEIGHT_PRESETS.baseline.weights, 'fully_funded', 0, false);
-  assert.equal(unfiltered.length, 3);
-  assert.equal(unfiltered[0].rank, 1);
-  assert.ok(unfiltered[0].weightedScore >= unfiltered[1].weightedScore);
+    assert.equal(calculateFinancialBreakdown(mext, 'fully_funded', 0).totalYears, 5);
+    assert.equal(calculateFinancialBreakdown(bme, 'fully_funded', 0).totalYears, 3.5);
+    assert.equal(calculateFinancialBreakdown(kit, 'fully_funded', 0).totalYears, 4);
+    assert.equal(kit.duration.preparatoryYears, 1);
+    assert.equal(calculateFinancialBreakdown(ncku, 'fully_funded', 0).totalYears, 4);
 
-  const filtered = evaluatePrograms(SAMPLE_PROGRAMS, WEIGHT_PRESETS.baseline.weights, 'fully_funded', 0, true);
-  assert.equal(filtered.length, 2);
-  assert.ok(filtered.every((p) => p.id !== 'de-kit'));
-});
+    // Cumulative gap for BME uses 3.5 yrs, NOT 4 yrs
+    const bmeFin = calculateFinancialBreakdown(bme, 'fully_funded', 0);
+    assert.equal(
+      bmeFin.cumulativeRecurringGapIdr,
+      Math.round(bmeFin.annualGapIdr * 3.5),
+    );
+    assert.equal(
+      bmeFin.cumulativeTotalGapIdr,
+      bmeFin.cumulativeRecurringGapIdr + bmeFin.initialSettlementGapIdr,
+    );
+  });
 
-test('runSensitivityAnalysis shifts relative scores across presets', () => {
-  const result = runSensitivityAnalysis(SAMPLE_PROGRAMS);
-  assert.equal(result.academic_first.topId, 'nus-ise');
-  const mextFunding = result.funding_first.ordered.find((o) => o.id === 'jp-mext')!.score;
-  const mextAcademic = result.academic_first.ordered.find((o) => o.id === 'jp-mext')!.score;
-  const nusFunding = result.funding_first.ordered.find((o) => o.id === 'nus-ise')!.score;
-  const nusAcademic = result.academic_first.ordered.find((o) => o.id === 'nus-ise')!.score;
-  assert.ok(mextFunding > mextAcademic);
-  assert.ok(nusFunding - mextFunding < nusAcademic - mextAcademic);
+  it('strictly separates emergency reserve (Rp 20 jt/thn) from income and enforces 4-tier classification', () => {
+    const mext = PROGRAM_EVALUATIONS.find((p) => p.id === 'jp-mext')!;
+    const ncku = PROGRAM_EVALUATIONS.find((p) => p.id === 'tw-ncku')!;
+    const aus = PROGRAM_EVALUATIONS.find((p) => p.id === 'nus-ise-aus')!;
+    const kit = PROGRAM_EVALUATIONS.find((p) => p.id === 'de-kit')!;
+
+    const mextFin = calculateFinancialBreakdown(mext, 'fully_funded', 0);
+    assert.equal(mextFin.annualGapIdr, 0);
+    assert.ok(mextFin.initialSettlementGapIdr > 0);
+    assert.equal(mextFin.statusTier, 'Conditional'); // one-time relocation buffer needed
+
+    const nckuFin = calculateFinancialBreakdown(ncku, 'fully_funded', 0);
+    assert.ok(nckuFin.annualGapIdr > 0 && nckuFin.annualGapIdr <= EMERGENCY_RESERVE_ANNUAL_IDR);
+    assert.equal(nckuFin.statusTier, 'Conditional');
+
+    const ausFin = calculateFinancialBreakdown(aus, 'fully_funded', 0);
+    assert.ok(ausFin.annualGapIdr > EMERGENCY_RESERVE_ANNUAL_IDR);
+    assert.equal(ausFin.statusTier, 'Not Financially Viable');
+
+    // Explicit approved additional funding covering ONLY recurring gap stays Conditional if Year-1 settlement gap remains
+    const ausRecurringOnly = calculateFinancialBreakdown(
+      aus,
+      'fully_funded',
+      0,
+      EMERGENCY_RESERVE_ANNUAL_IDR,
+      40_000_000,
+    );
+    assert.equal(ausRecurringOnly.netAnnualGapAfterApprovedIdr, 0);
+    assert.equal(ausRecurringOnly.statusTier, 'Conditional');
+
+    // Approved additional funding covering recurring + Year-1 settlement unlocks Sustainable (Additional Funding)
+    const ausFullSponsor = calculateFinancialBreakdown(
+      aus,
+      'fully_funded',
+      0,
+      EMERGENCY_RESERVE_ANNUAL_IDR,
+      60_000_000,
+    );
+    assert.equal(ausFullSponsor.netAnnualGapAfterApprovedIdr, 0);
+    assert.equal(ausFullSponsor.statusTier, 'Sustainable (Additional Funding)');
+
+    const kitFin = calculateFinancialBreakdown(kit, 'fully_funded', 0);
+    assert.equal(kitFin.statusTier, 'Not Financially Viable');
+  });
+
+  it('prevents double-counting tuition/stipend/housing and keeps one-time settlement outside annual recurring', () => {
+    const aus = PROGRAM_EVALUATIONS.find((p) => p.id === 'nus-ise-aus')!;
+    const fin = calculateFinancialBreakdown(aus, 'fully_funded', 0);
+    assert.equal(
+      fin.grossAnnualIdr,
+      fin.tuitionIdr + fin.livingIdr + fin.housingIdr + fin.insuranceVisaMiscIdr,
+    );
+    assert.equal(
+      fin.coveredAnnualIdr,
+      fin.coveredTuitionAnnualIdr + fin.coveredStipendAnnualIdr + fin.coveredHousingAnnualIdr,
+    );
+    assert.ok(fin.initialSettlementGrossIdr > 0);
+    assert.equal(
+      fin.initialSettlementGapIdr,
+      Math.max(0, fin.initialSettlementGrossIdr - fin.initialSettlementGrantIdr),
+    );
+  });
+
+  it('applies explicit Taiwan MOE tuition cap (NT$80,000/yr) and non-grant tuition in NUS rejected scenario', () => {
+    const ncku = PROGRAM_EVALUATIONS.find((p) => p.id === 'tw-ncku')!;
+    const nckuFin = calculateFinancialBreakdown(ncku, 'fully_funded', 0);
+    assert.equal(nckuFin.coveredTuitionAnnualIdr, Math.round(80_000 * ncku.fxToIdr));
+
+    const aus = PROGRAM_EVALUATIONS.find((p) => p.id === 'nus-ise-aus')!;
+    const rejected = calculateFinancialBreakdown(aus, 'scholarship_rejected', 0);
+    assert.equal(rejected.tuitionIdr, Math.round((aus.rejectedTuitionAnnualLocal ?? 0) * aus.fxToIdr));
+    assert.ok(rejected.tuitionIdr > Math.round(aus.annualTuitionLocal * aus.fxToIdr));
+  });
+
+  it('monotonically increases gaps across 0%, +5%, +10%, +15% FX stress scenarios', () => {
+    const ncku = PROGRAM_EVALUATIONS.find((p) => p.id === 'tw-ncku')!;
+    const series = calculateFxStressSeries(ncku, 'fully_funded', EMERGENCY_RESERVE_ANNUAL_IDR, 0);
+    assert.deepEqual(
+      series.map((s) => s.shockPct),
+      [0, 5, 10, 15],
+    );
+    for (let i = 1; i < series.length; i++) {
+      assert.ok(series[i].annualGapIdr >= series[i - 1].annualGapIdr);
+      assert.ok(series[i].cumulativeTotalGapIdr >= series[i - 1].cumulativeTotalGapIdr);
+    }
+    assert.equal(series[3].statusTier, 'Not Financially Viable');
+  });
+
+  it('sorts evaluated programs descending, enforces hard constraints, and keeps confidence separate', () => {
+    const all = evaluatePrograms(
+      PROGRAM_EVALUATIONS,
+      WEIGHT_PRESETS.baseline.weights,
+      'fully_funded',
+      0,
+      false,
+    );
+    assert.equal(all.length, 8);
+    for (let i = 1; i < all.length; i++) {
+      assert.ok(all[i - 1].weightedScore >= all[i].weightedScore);
+    }
+    const eligibleOnly = evaluatePrograms(
+      PROGRAM_EVALUATIONS,
+      WEIGHT_PRESETS.baseline.weights,
+      'fully_funded',
+      0,
+      true,
+    );
+    assert.ok(eligibleOnly.every((e) => e.eligibleForPrimary));
+    assert.equal(eligibleOnly[0].id, 'jp-mext');
+
+    const conf = summarizeConfidence(all[0].evidence);
+    assert.equal(conf.high + conf.medium + conf.low, CRITERION_KEYS.length);
+  });
+
+  it('runs deterministic sensitivity analysis tracking both unfiltered and eligible-only winners', () => {
+    const sens = runSensitivityAnalysis(PROGRAM_EVALUATIONS);
+    for (const preset of ['baseline', 'funding_first', 'career_first', 'academic_first'] as const) {
+      assert.equal(sens[preset].ordered.length, 8);
+      assert.equal(sens[preset].topEligibleId, 'jp-mext');
+    }
+    assert.equal(sens.baseline.topId, 'jp-mext');
+    assert.equal(sens.academic_first.topId, 'nus-ise-aus');
+  });
+
+  it('maintains 100% source traceability across citations, audit rows, rubrics, and research portfolio', () => {
+    const validIds = new Set(CITATIONS.map((c) => c.id));
+    for (const key of CRITERION_KEYS) {
+      assert.ok(SCORING_RUBRICS[key].length >= 4, `Rubric missing for ${key}`);
+    }
+    for (const p of PROGRAM_EVALUATIONS) {
+      for (const key of CRITERION_KEYS) {
+        const rec = p.evidence[key];
+        assert.ok(rec.justification.length > 10);
+        assert.ok(rec.sourceIds.length >= 1);
+        for (const sid of rec.sourceIds) {
+          assert.ok(validIds.has(sid), `Missing citation ${sid} in ${p.id}.${key}`);
+        }
+      }
+    }
+    for (const row of CONFLICT_AUDIT) {
+      assert.ok(validIds.has(row.sourceId), `Missing citation ${row.sourceId} in audit ${row.id}`);
+    }
+    const opsi = STUDENT_PROFILE_AUDIT.researchPortfolios.find((r) => r.id === 'opsi-tiktok');
+    assert.ok(opsi);
+    assert.match(opsi.actualMethodology.toLowerCase(), /interaksionisme simbolik/);
+    assert.doesNotMatch(opsi.demonstratedResults.toLowerCase(), /bullwhip effect.*terbukti/);
+  });
 });

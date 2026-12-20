@@ -4,11 +4,11 @@ import { MatIconModule } from '@angular/material/icon';
 import {
   CITATIONS,
   CONFLICT_AUDIT,
-  type ConflictAuditRow,
+  type ConflictStatus,
   RESEARCH_ACCESS_DATE,
 } from '../data/handbook-data';
 
-type AuditFilter = 'Semua' | ConflictAuditRow['status'];
+type AuditFilter = 'Semua' | ConflictStatus;
 type TierFilter = 'Semua' | 'Tier 1' | 'Tier 2' | 'Dokumen Awal Siswa';
 
 @Component({
@@ -25,8 +25,9 @@ type TierFilter = 'Semua' | 'Tier 1' | 'Tier 2' | 'Dokumen Awal Siswa';
           Register Konflik, Koreksi &amp; Sumber Primer
         </h1>
         <p class="mt-3 max-w-2xl text-sm leading-relaxed text-[#57534E]">
-          Setiap klaim biaya, beasiswa, kurikulum, dan imigrasi dalam kedua PDF ditautkan ke sumber
-          resmi primer atau sekunder tepercaya. Asumsi lama yang keliru dicatat secara terbuka.
+          Setiap klaim biaya, beasiswa, bond, kurikulum, riset siswa, dan imigrasi ditautkan ke sumber
+          resmi primer atau sekunder tepercaya. Asumsi keliru dan item yang masih memerlukan konfirmasi
+          tertulis dicatat secara terbuka.
         </p>
       </header>
 
@@ -36,10 +37,11 @@ type TierFilter = 'Semua' | 'Tier 1' | 'Tier 2' | 'Dokumen Awal Siswa';
           <mat-icon class="!h-5 !w-5 !text-[20px] shrink-0 text-[#16423C] mt-0.5">fact_check</mat-icon>
           <div class="min-w-0 text-sm leading-relaxed text-[#1E3A36]">
             <strong class="font-semibold text-[#141413]">3 Dokumen Awal Terlampir &amp; Diaudit Silang (P01–P03):</strong>
-            Ketiga PDF awal telah disinkronkan ke dalam kedua buku pegangan per <strong>{{ accessDate }}</strong>.
-            Profil akademik, 3 portofolio riset, dan taktik portal diintegrasikan secara jujur, sementara klaim
-            yang keliru atau bertentangan hukum dikoreksi terhadap 22 sumber resmi Tier 1 &amp; 2 (lihat A2–A9).
-            Tenggat siklus 2028, rapor legalisir, dan sertifikat IELTS resmi tetap ditandai menunggu verifikasi akhir.
+            Ketiga PDF awal telah diaudit terhadap <strong>{{ officialCount }} sumber resmi Tier 1 &amp; 2</strong>
+            per <strong>{{ accessDate }}</strong>. Koreksi P0 paling penting — bond 6 tahun NUS S&amp;T (A4),
+            pemulihan metodologi jujur riset OPSI/eco-paving/NATO (A8), konfirmasi tertulis overlap bond 6 thn vs 3 thn
+            MOE TG (A10), serta pemisahan cadangan darurat Rp 20 jt/thn &amp; durasi riil (A11) — diterapkan langsung
+            pada model keputusan dan kedua PDF.
             <div class="mt-4 flex flex-wrap gap-2.5">
               @for (doc of preliminaryDocs; track doc.id) {
                 <a
@@ -62,10 +64,10 @@ type TierFilter = 'Semua' | 'Tier 1' | 'Tier 2' | 'Dokumen Awal Siswa';
         <div class="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h2 class="font-serif-display text-2xl font-semibold text-[#141413]">
-              Register Konflik &amp; Ketidakpastian (A1–A9)
+              Register Konflik &amp; Ketidakpastian (A1–A{{ totalAudit }})
             </h2>
             <p class="mt-1 text-xs text-[#78716C]">
-              Saring berdasarkan status verifikasi untuk melihat koreksi penting.
+              Menampilkan {{ filteredAudit().length }} dari {{ totalAudit }} item audit. Baris P0 disorot dengan aksen karat.
             </p>
           </div>
           <div class="flex flex-wrap gap-2">
@@ -88,29 +90,40 @@ type TierFilter = 'Semua' | 'Tier 1' | 'Tier 2' | 'Dokumen Awal Siswa';
         </div>
 
         <div class="mt-6 overflow-x-auto rounded-xl border border-[#E2DDD3] bg-white">
-          <table class="w-full min-w-[740px] border-collapse text-left text-xs">
+          <table class="w-full min-w-[820px] border-collapse text-left text-xs">
             <thead>
               <tr class="border-b border-[#E2DDD3] bg-[#F2EFE9] font-mono text-[10px] uppercase tracking-wider text-[#57534E]">
                 <th class="px-4 py-3">Kode</th>
                 <th class="px-4 py-3">Topik &amp; Asumsi Awal</th>
-                <th class="px-4 py-3">Temuan Terverifikasi</th>
+                <th class="px-4 py-3">Temuan &amp; Dampak Strategis</th>
+                <th class="px-4 py-3">Tindakan Korektif</th>
                 <th class="px-4 py-3">Status</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-[#E2DDD3]">
               @for (row of filteredAudit(); track row.id) {
-                <tr class="align-top">
-                  <td class="px-4 py-4 font-mono font-semibold text-[#141413]">
+                <tr class="align-top" [class.bg-[#F9ECE7]/40]="row.prominent">
+                  <td class="px-4 py-4 font-mono font-semibold text-[#141413] whitespace-nowrap">
                     {{ row.id }}
+                    @if (row.prominent) {
+                      <div class="mt-1 font-mono text-[9px] font-semibold uppercase tracking-wider text-[#9A3412]">P0 Kritis</div>
+                    }
                     <div class="mt-0.5 text-[10px] font-normal text-[#78716C]">{{ row.sourceId }}</div>
                   </td>
                   <td class="px-4 py-4">
                     <div class="font-semibold text-[#141413]">{{ row.topic }}</div>
                     <p class="mt-1 text-[#78716C]">{{ row.preliminaryAssumption }}</p>
                   </td>
-                  <td class="px-4 py-4 leading-relaxed text-[#44403C]">{{ row.verifiedFinding }}</td>
+                  <td class="px-4 py-4 leading-relaxed text-[#44403C]">
+                    <p>{{ row.verifiedFinding }}</p>
+                    <p class="mt-1.5 text-[11px] text-[#78716C]">
+                      <strong class="text-[#44403C]">Mengapa penting:</strong> {{ row.whyItMatters }}
+                    </p>
+                  </td>
+                  <td class="px-4 py-4 leading-relaxed text-[#44403C]">{{ row.correctiveAction }}</td>
                   <td class="px-4 py-4 whitespace-nowrap font-mono text-[10px] font-semibold"
-                    [class.text-[#9A3412]]="row.status === 'Dikoreksi' || row.status === 'Konflik Yuridis'"
+                    [class.text-[#9A3412]]="row.status === 'Dikoreksi'"
+                    [class.text-[#B45309]]="row.status === 'Perlu Konfirmasi Resmi' || row.status === 'Tidak Pasti'"
                     [class.text-[#16423C]]="row.status === 'Terverifikasi'"
                     [class.text-[#1E3A5F]]="row.status === 'Menunggu 2028'"
                   >
@@ -131,7 +144,7 @@ type TierFilter = 'Semua' | 'Tier 1' | 'Tier 2' | 'Dokumen Awal Siswa';
               Daftar Pustaka &amp; Dokumen Awal ({{ filteredCitations().length }} / {{ totalCitations }})
             </h2>
             <p class="mt-1 text-xs text-[#78716C]">
-              22 tautan resmi universitas, kementerian, dan otoritas imigrasi ditambah 3 dokumen awal siswa (P01–P03).
+              {{ officialCount }} tautan resmi universitas, kementerian, dan otoritas imigrasi ditambah {{ studentDocCount }} dokumen awal siswa (P01–P03).
             </p>
           </div>
 
@@ -175,6 +188,7 @@ type TierFilter = 'Semua' | 'Tier 1' | 'Tier 2' | 'Dokumen Awal Siswa';
             <div class="grid gap-3 p-5 md:grid-cols-12 md:items-start">
               <div class="font-mono text-xs font-semibold text-[#1E3A5F] md:col-span-2">
                 {{ c.id }} · {{ c.tier }}
+                <div class="mt-1 font-mono text-[10px] font-normal text-[#78716C]">{{ c.evidenceRole }}</div>
               </div>
               <div class="md:col-span-8">
                 <div class="text-xs font-medium text-[#78716C]">{{ c.org }} · {{ c.updated }}</div>
@@ -199,6 +213,7 @@ type TierFilter = 'Semua' | 'Tier 1' | 'Tier 2' | 'Dokumen Awal Siswa';
                   </a>
                 }
                 <p class="mt-1 text-xs leading-relaxed text-[#57534E]">{{ c.scope }}</p>
+                <p class="mt-1 font-mono text-[10px] text-[#78716C]">Klaim terkait: {{ c.relatedClaims }}</p>
               </div>
               <div class="font-mono text-[10px] text-[#78716C] md:col-span-2 md:text-right">
                 Diakses {{ c.accessed }}
@@ -217,6 +232,9 @@ type TierFilter = 'Semua' | 'Tier 1' | 'Tier 2' | 'Dokumen Awal Siswa';
 export class Evidence {
   protected readonly accessDate = RESEARCH_ACCESS_DATE;
   protected readonly totalCitations = CITATIONS.length;
+  protected readonly officialCount = CITATIONS.filter((c) => c.tier !== 'Dokumen Awal Siswa').length;
+  protected readonly studentDocCount = CITATIONS.filter((c) => c.tier === 'Dokumen Awal Siswa').length;
+  protected readonly totalAudit = CONFLICT_AUDIT.length;
 
   protected readonly preliminaryDocs = [
     { id: 'P01', showroomId: 'p01', label: 'P01 · umum.pdf (19 hlm)', url: '/assets/aistudio/umum_a98346a8.pdf' },
@@ -234,9 +252,10 @@ export class Evidence {
   protected readonly auditFilters: AuditFilter[] = [
     'Semua',
     'Dikoreksi',
+    'Perlu Konfirmasi Resmi',
     'Terverifikasi',
     'Menunggu 2028',
-    'Konflik Yuridis',
+    'Tidak Pasti',
   ];
   protected readonly tierFilters: TierFilter[] = ['Semua', 'Tier 1', 'Tier 2', 'Dokumen Awal Siswa'];
 
@@ -259,7 +278,9 @@ export class Evidence {
         c.id.toLowerCase().includes(q) ||
         c.org.toLowerCase().includes(q) ||
         c.title.toLowerCase().includes(q) ||
-        c.scope.toLowerCase().includes(q)
+        c.scope.toLowerCase().includes(q) ||
+        c.relatedClaims.toLowerCase().includes(q) ||
+        c.evidenceRole.toLowerCase().includes(q)
       );
     });
   });

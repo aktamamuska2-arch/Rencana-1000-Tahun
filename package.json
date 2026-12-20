@@ -9,6 +9,8 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "lint": "ng lint",
+    "test:model": "tsx --test src/app/lib/decision-model.test.ts",
+    "build:pdf": "tsx scripts/build-pdfs.mjs",
     "serve:ssr:app": "node dist/app/server/server.mjs"
   },
   "private": true,

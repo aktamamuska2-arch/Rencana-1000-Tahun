@@ -1,5 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import type { EvaluatedProgram, ScenarioPresetId } from '../lib/decision-model';
+import type {
+  EvaluatedProgram,
+  ScenarioPresetId,
+  SensitivityPresetSummary,
+} from '../lib/decision-model';
 import type { RiskItem, ScholarshipItem } from '../data/handbook-data';
 
 @Component({
@@ -12,12 +16,12 @@ import type { RiskItem, ScholarshipItem } from '../data/handbook-data';
         <text x="430" y="16" font-family="IBM Plex Mono, monospace" font-size="10" fill="#57534E">Biaya Hidup (%)</text>
         <text x="600" y="16" font-family="IBM Plex Mono, monospace" font-size="10" fill="#57534E">Hunian / Dorm (%)</text>
         @for (s of items(); track s.id; let i = $index) {
-          <g [attr.transform]="'translate(0,' + (30 + i * 36) + ')'">
+          <g [attr.transform]="'translate(0,' + (30 + i * 38) + ')'">
             <text x="0" y="14" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="600" fill="#141413">
               {{ shortName(s.name) }}
             </text>
-            <text x="0" y="26" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#78716C">
-              {{ s.country }} · {{ s.type }}
+            <text x="0" y="27" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#78716C">
+              {{ s.country }} · {{ s.bondYears === null ? 'Wajib Pulang' : (s.bondYears === 0 ? '0 thn bond' : s.bondYears + ' thn bond') }}
             </text>
 
             <rect x="260" y="4" width="120" height="14" rx="2" fill="#EAE6DE" />
@@ -35,7 +39,7 @@ import type { RiskItem, ScholarshipItem } from '../data/handbook-data';
               [attr.width]="(120 * s.housingCoveragePct) / 100"
               height="14"
               rx="2"
-              [attr.fill]="s.housingCoveragePct >= 80 ? '#16423C' : '#9A3412'"
+              [attr.fill]="s.housingCoveragePct >= 80 ? '#16423C' : (s.housingCoveragePct >= 50 ? '#B45309' : '#9A3412')"
             />
             <text x="726" y="15" font-family="IBM Plex Mono, monospace" font-size="10" fill="#141413">{{ s.housingCoveragePct }}%</text>
           </g>
@@ -46,7 +50,7 @@ import type { RiskItem, ScholarshipItem } from '../data/handbook-data';
 })
 export class ScholarshipChart {
   readonly items = input.required<ScholarshipItem[]>();
-  protected readonly svgHeight = computed(() => this.items().length * 36 + 38);
+  protected readonly svgHeight = computed(() => this.items().length * 38 + 38);
 
   protected shortName(name: string): string {
     return name.length > 34 ? `${name.slice(0, 33)}…` : name;
@@ -58,21 +62,21 @@ export class ScholarshipChart {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="overflow-x-auto">
-      <svg [attr.viewBox]="'0 0 760 ' + svgHeight()" class="w-full min-w-[580px]" xmlns="http://www.w3.org/2000/svg">
+      <svg [attr.viewBox]="'0 0 760 ' + svgHeight()" class="w-full min-w-[600px]" xmlns="http://www.w3.org/2000/svg">
         <text x="0" y="15" font-family="IBM Plex Mono, monospace" font-size="10" fill="#57534E">
-          Biaya Bruto Tahunan vs. Cakupan Beasiswa (Juta Rp/Tahun) · Garis putus-putus = Batas Darurat Rp 20 jt
+          Biaya Bruto Tahunan vs. Cakupan Beasiswa (Juta Rp/Thn) · Garis = Buffer Darurat Rp 20 jt (bukan pendapatan)
         </text>
         @for (tick of ticks; track tick) {
           <line
-            [attr.x1]="180 + (tick / maxVal) * 460"
+            [attr.x1]="180 + (tick / maxVal) * 430"
             y1="28"
-            [attr.x2]="180 + (tick / maxVal) * 460"
+            [attr.x2]="180 + (tick / maxVal) * 430"
             [attr.y2]="svgHeight() - 22"
             stroke="#E5E1D8"
             stroke-width="1"
           />
           <text
-            [attr.x]="180 + (tick / maxVal) * 460"
+            [attr.x]="180 + (tick / maxVal) * 430"
             [attr.y]="svgHeight() - 6"
             text-anchor="middle"
             font-family="IBM Plex Mono, monospace"
@@ -83,12 +87,12 @@ export class ScholarshipChart {
           </text>
         }
         @for (item of programs(); track item.id; let i = $index) {
-          <g [attr.transform]="'translate(0,' + (36 + i * 38) + ')'">
+          <g [attr.transform]="'translate(0,' + (36 + i * 40) + ')'">
             <text x="0" y="14" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="600" fill="#141413">
               {{ item.university }}
             </text>
-            <text x="0" y="27" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#78716C">
-              {{ item.country }}
+            <text x="0" y="27" font-family="IBM Plex Mono, monospace" font-size="9.2" fill="#78716C">
+              {{ item.country }} · {{ item.financial.totalYears }} thn · {{ item.bondYears }} thn bond
             </text>
             <rect
               x="180"
@@ -109,36 +113,46 @@ export class ScholarshipChart {
             />
             <text
               x="752"
-              y="17"
+              y="15"
               text-anchor="end"
               font-family="IBM Plex Mono, monospace"
-              font-size="10.5"
+              font-size="10.2"
               font-weight="600"
-              [attr.fill]="item.financial.passesEmergencyCap ? '#16423C' : '#9A3412'"
+              [attr.fill]="tierColor(item)"
             >
-              Gap {{ formatM(item.financial.annualGapIdr) }}
+              {{ formatM(item.financial.netAnnualGapAfterApprovedIdr) }}
+            </text>
+            <text
+              x="752"
+              y="27"
+              text-anchor="end"
+              font-family="IBM Plex Mono, monospace"
+              font-size="8.5"
+              [attr.fill]="tierColor(item)"
+            >
+              {{ shortTier(item) }}
             </text>
           </g>
         }
         <line
-          [attr.x1]="180 + (20 / maxVal) * 460"
+          [attr.x1]="180 + (20 / maxVal) * 430"
           y1="26"
-          [attr.x2]="180 + (20 / maxVal) * 460"
+          [attr.x2]="180 + (20 / maxVal) * 430"
           [attr.y2]="svgHeight() - 22"
-          stroke="#9A3412"
+          stroke="#B45309"
           stroke-width="1.35"
           stroke-dasharray="4,3"
-          opacity="0.85"
+          opacity="0.9"
         />
         <text
-          [attr.x]="180 + (20 / maxVal) * 460 + 4"
-          y="32"
+          [attr.x]="180 + (20 / maxVal) * 430 + 4"
+          y="33"
           font-family="IBM Plex Mono, monospace"
           font-size="8.5"
           font-weight="600"
-          fill="#9A3412"
+          fill="#B45309"
         >
-          Rp 20 jt
+          Buffer Rp 20 jt
         </text>
       </svg>
     </div>
@@ -148,15 +162,39 @@ export class FinancialGapChart {
   readonly programs = input.required<EvaluatedProgram[]>();
   protected readonly maxVal = 420;
   protected readonly ticks = [0, 100, 200, 300, 400];
-  protected readonly svgHeight = computed(() => this.programs().length * 38 + 64);
+  protected readonly svgHeight = computed(() => this.programs().length * 40 + 64);
 
   protected barWidth(idr: number): number {
     const m = Math.min(this.maxVal, idr / 1_000_000);
-    return Math.max(0, (m / this.maxVal) * 460);
+    return Math.max(0, (m / this.maxVal) * 430);
+  }
+
+  protected tierColor(item: EvaluatedProgram): string {
+    if (
+      item.financial.statusTier === 'Sustainable' ||
+      item.financial.statusTier === 'Sustainable (Additional Funding)'
+    ) {
+      return '#16423C';
+    }
+    if (item.financial.statusTier === 'Conditional') return '#B45309';
+    return '#9A3412';
+  }
+
+  protected shortTier(item: EvaluatedProgram): string {
+    switch (item.financial.statusTier) {
+      case 'Sustainable':
+        return 'BERKELANJUTAN';
+      case 'Sustainable (Additional Funding)':
+        return 'DANA TAMBAHAN';
+      case 'Conditional':
+        return 'BERSYARAT';
+      default:
+        return 'TIDAK LAYAK';
+    }
   }
 
   protected formatM(idr: number): string {
-    return `Rp ${(idr / 1_000_000).toFixed(1).replace('.', ',')} jt`;
+    return `Gap Rp ${(idr / 1_000_000).toFixed(1).replace('.', ',')} jt`;
   }
 }
 
@@ -165,36 +203,36 @@ export class FinancialGapChart {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="overflow-x-auto">
-      <svg [attr.viewBox]="'0 0 760 ' + svgHeight()" class="w-full min-w-[540px]" xmlns="http://www.w3.org/2000/svg">
+      <svg [attr.viewBox]="'0 0 760 ' + svgHeight()" class="w-full min-w-[560px]" xmlns="http://www.w3.org/2000/svg">
         @for (item of programs(); track item.id; let i = $index) {
           <g [attr.transform]="'translate(0,' + (10 + i * 38) + ')'">
             <text x="0" y="18" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="#78716C">
               #{{ item.rank }}
             </text>
-            <text x="30" y="18" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="600" fill="#141413">
+            <text x="30" y="18" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="600" fill="#141413">
               {{ item.university }}
             </text>
-            <rect x="190" y="5" width="430" height="18" rx="3" fill="#EAE6DE" />
+            <rect x="190" y="5" width="420" height="18" rx="3" fill="#EAE6DE" />
             <rect
               x="190"
               y="5"
-              [attr.width]="(item.weightedScore / 10) * 430"
+              [attr.width]="(item.weightedScore / 10) * 420"
               height="18"
               rx="3"
-              [attr.fill]="barColor(item, i)"
+              [attr.fill]="barColor(item)"
             />
-            <text x="634" y="19" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#141413">
+            <text x="622" y="19" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600" fill="#141413">
               {{ item.weightedScore.toFixed(2) }}
             </text>
             <text
-              x="686"
+              x="672"
               y="18"
               font-family="IBM Plex Mono, monospace"
-              font-size="9.5"
+              font-size="9"
               font-weight="600"
-              [attr.fill]="item.financial.passesEmergencyCap ? '#16423C' : '#9A3412'"
+              [attr.fill]="statusColor(item)"
             >
-              {{ item.financial.passesEmergencyCap ? 'LOLOS' : 'GAGAL' }}
+              {{ statusTag(item) }}
             </text>
           </g>
         }
@@ -206,10 +244,23 @@ export class WeightedBarChart {
   readonly programs = input.required<EvaluatedProgram[]>();
   protected readonly svgHeight = computed(() => this.programs().length * 38 + 20);
 
-  protected barColor(item: EvaluatedProgram, idx: number): string {
-    if (!item.financial.passesEmergencyCap) return '#9A3412';
-    if (idx === 0) return '#16423C';
-    return '#1E3A5F';
+  protected barColor(item: EvaluatedProgram): string {
+    if (item.eligibleForPrimary && item.rankAmongEligible === 1) return '#16423C';
+    if (item.eligibleForPrimary) return '#1E3A5F';
+    if (item.financial.statusTier === 'Conditional') return '#B45309';
+    return '#9A3412';
+  }
+
+  protected statusColor(item: EvaluatedProgram): string {
+    if (item.eligibleForPrimary) return '#16423C';
+    if (item.financial.statusTier === 'Conditional') return '#B45309';
+    return '#9A3412';
+  }
+
+  protected statusTag(item: EvaluatedProgram): string {
+    if (item.eligibleForPrimary && item.financial.statusTier === 'Conditional') return 'LAYAK·SYARAT';
+    if (item.eligibleForPrimary) return 'LAYAK';
+    return 'DEFISIT';
   }
 }
 
@@ -218,25 +269,25 @@ export class WeightedBarChart {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="overflow-x-auto">
-      <svg viewBox="0 0 760 250" class="w-full min-w-[600px]" xmlns="http://www.w3.org/2000/svg">
+      <svg viewBox="0 0 760 264" class="w-full min-w-[620px]" xmlns="http://www.w3.org/2000/svg">
         @for (g of grid; track g) {
-          <line x1="56" [attr.y1]="py(g)" x2="610" [attr.y2]="py(g)" stroke="#E5E1D8" stroke-width="1" />
+          <line x1="56" [attr.y1]="py(g)" x2="590" [attr.y2]="py(g)" stroke="#E5E1D8" stroke-width="1" />
           <text x="46" [attr.y]="py(g) + 4" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="10" fill="#78716C">
             {{ g }}.0
           </text>
         }
         @for (p of presetCols; track p.id; let i = $index) {
-          <line [attr.x1]="px(i)" y1="24" [attr.x2]="px(i)" y2="210" stroke="#DDD8CE" stroke-dasharray="3,3" />
-          <text [attr.x]="px(i)" y="232" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="600" fill="#141413">
+          <line [attr.x1]="px(i)" y1="24" [attr.x2]="px(i)" y2="218" stroke="#DDD8CE" stroke-dasharray="3,3" />
+          <text [attr.x]="px(i)" y="238" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="600" fill="#141413">
             {{ p.label }}
           </text>
         }
         @for (line of lines(); track line.id) {
-          <path [attr.d]="line.d" fill="none" [attr.stroke]="line.color" stroke-width="2.5" />
+          <path [attr.d]="line.d" fill="none" [attr.stroke]="line.color" stroke-width="2.4" />
           @for (pt of line.pts; track pt.x) {
-            <circle [attr.cx]="pt.x" [attr.cy]="pt.y" r="4" [attr.fill]="line.color" />
+            <circle [attr.cx]="pt.x" [attr.cy]="pt.y" r="3.8" [attr.fill]="line.color" />
           }
-          <text [attr.x]="624" [attr.y]="line.lastY + 4" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" font-weight="600" [attr.fill]="line.color">
+          <text [attr.x]="604" [attr.y]="line.lastY + 4" font-family="Plus Jakarta Sans, sans-serif" font-size="10.2" font-weight="600" [attr.fill]="line.color">
             {{ line.label }} ({{ line.lastScore.toFixed(2) }})
           </text>
         }
@@ -245,10 +296,7 @@ export class WeightedBarChart {
   `,
 })
 export class SensitivityChart {
-  readonly data =
-    input.required<
-      Record<ScenarioPresetId, { topId: string; topName: string; topScore: number; ordered: { id: string; label: string; score: number }[] }>
-    >();
+  readonly data = input.required<Record<ScenarioPresetId, SensitivityPresetSummary>>();
 
   protected readonly grid = [5, 6, 7, 8, 9];
   protected readonly presetCols: { id: ScenarioPresetId; label: string }[] = [
@@ -259,20 +307,21 @@ export class SensitivityChart {
   ];
 
   private readonly tracked = [
-    { id: 'nus-ise', label: 'NUS ISE', color: '#16423C' },
-    { id: 'jp-mext', label: 'Jepang MEXT', color: '#1E3A5F' },
+    { id: 'jp-mext', label: 'Jepang MEXT', color: '#16423C' },
+    { id: 'nus-ise-aus', label: 'NUS (AUS)', color: '#1E3A5F' },
+    { id: 'nus-ise-st', label: 'NUS (S&T)', color: '#0F766E' },
+    { id: 'tw-ncku', label: 'NCKU Taiwan', color: '#B45309' },
     { id: 'ntu-me', label: 'NTU ME', color: '#64748B' },
-    { id: 'kr-kaist', label: 'KAIST ISE', color: '#8A6D3B' },
     { id: 'de-kit', label: 'KIT Jerman', color: '#9A3412' },
   ];
 
   protected px(i: number): number {
-    return 90 + i * 165;
+    return 86 + i * 160;
   }
 
   protected py(score: number): number {
     const clamped = Math.max(4.5, Math.min(9.5, score));
-    return 204 - ((clamped - 4.5) / 5) * 172;
+    return 212 - ((clamped - 4.5) / 5) * 180;
   }
 
   protected readonly lines = computed(() => {
@@ -294,7 +343,6 @@ export class SensitivityChart {
       };
     });
 
-    // Ensure right-hand labels maintain at least 16px vertical separation.
     const sorted = [...raw].sort((a, b) => a.lastY - b.lastY);
     const minGap = 16;
     for (let i = 1; i < sorted.length; i++) {

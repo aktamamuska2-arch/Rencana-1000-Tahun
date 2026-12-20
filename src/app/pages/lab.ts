@@ -5,7 +5,10 @@ import {
   CRITERION_KEYS,
   CRITERION_LABELS,
   type CriterionKey,
+  EMERGENCY_RESERVE_ANNUAL_IDR,
+  type EvaluatedProgram,
   type FundingScenarioId,
+  SCORING_RUBRICS,
   type ScenarioPresetId,
   WEIGHT_PRESETS,
   type WeightVector,
@@ -29,45 +32,57 @@ import {
       <!-- Lab Header -->
       <header class="border-b border-[#E2DDD3] pb-8">
         <p class="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#16423C]">
-          Interactive Decision Lab · Simulasi Langsung
+          Interactive Decision Lab · Simulasi Transparan &amp; Berbasis Bukti
         </p>
         <h1 class="mt-2 font-serif-display text-4xl font-semibold tracking-tight text-[#141413]">
-          Uji Bobot, Beasiswa &amp; Ketahanan Kurs
+          Uji Bobot, Dana Tambahan, Kurs &amp; Bukti Kriteria
         </h1>
-        <p class="mt-3 max-w-2xl text-sm leading-relaxed text-[#57534E]">
-          Sesuaikan prioritas kriteria, skenario perolehan beasiswa, serta guncangan nilai tukar Rupiah
-          untuk melihat bagaimana peringkat tujuh program berubah secara real time.
+        <p class="mt-3 max-w-3xl text-sm leading-relaxed text-[#57534E]">
+          Cadangan darurat Rp 20 jt/thn dipisahkan secara ketat dari pendapatan. Gunakan kolom
+          <strong>Dana Tambahan Terkonfirmasi</strong> bila ada sponsor eksternal/keluarga di luar buffer darurat,
+          dan klik baris program mana pun untuk mengaudit rubrik serta sumber bukti 8 kriteria.
         </p>
       </header>
 
       <!-- Live Summary Strip -->
       <section class="grid grid-cols-2 border-b border-[#E2DDD3] md:grid-cols-4" aria-live="polite">
         <div class="py-5 pr-4 md:border-r md:border-[#E2DDD3]">
-          <div class="font-mono text-[10px] uppercase tracking-wider text-[#78716C]">Peringkat #1 Aktif</div>
+          <div class="font-mono text-[10px] uppercase tracking-wider text-[#78716C]">#1 Layak Kendala Keras</div>
           <div class="mt-1 font-serif-display text-xl font-semibold text-[#141413]">
-            {{ topProgram() ? topProgram()!.university : 'Tidak ada' }}
+            {{ topEligible() ? topEligible()!.university : 'Tidak ada' }}
           </div>
+          @if (topEligible()) {
+            <div class="mt-0.5 font-mono text-[10px] text-[#78716C]">
+              Skor {{ topEligible()!.weightedScore.toFixed(2) }} · Bond {{ topEligible()!.bondYears }} thn
+            </div>
+          }
         </div>
         <div class="py-5 md:border-r md:border-[#E2DDD3] md:px-5">
-          <div class="font-mono text-[10px] uppercase tracking-wider text-[#78716C]">Skor Tertinggi</div>
-          <div class="mt-1 font-mono text-2xl font-semibold text-[#16423C] tabular-nums">
-            {{ topProgram() ? topProgram()!.weightedScore.toFixed(2) : '—' }}
+          <div class="font-mono text-[10px] uppercase tracking-wider text-[#78716C]">#1 Skor Tertinggi (Raw)</div>
+          <div class="mt-1 font-serif-display text-xl font-semibold text-[#1E3A5F]">
+            {{ topRaw() ? topRaw()!.university : '—' }}
           </div>
+          @if (topRaw()) {
+            <div class="mt-0.5 font-mono text-[10px] text-[#78716C]">
+              Skor {{ topRaw()!.weightedScore.toFixed(2) }} · {{ topRaw()!.confidenceSummary.overall }}
+            </div>
+          }
         </div>
         <div class="border-t border-[#E2DDD3] py-5 pr-4 md:border-t-0 md:border-r md:px-5">
-          <div class="font-mono text-[10px] uppercase tracking-wider text-[#78716C]">Celah Biaya #1 / thn</div>
+          <div class="font-mono text-[10px] uppercase tracking-wider text-[#78716C]">Celah Rutin #1 / thn</div>
           <div
             class="mt-1 font-mono text-xl font-semibold tabular-nums"
-            [class.text-[#16423C]]="topProgram()?.financial?.passesEmergencyCap"
-            [class.text-[#9A3412]]="!topProgram()?.financial?.passesEmergencyCap"
+            [class.text-[#16423C]]="topRaw()?.financial?.netAnnualGapAfterApprovedIdr === 0"
+            [class.text-[#B45309]]="(topRaw()?.financial?.netAnnualGapAfterApprovedIdr ?? 0) > 0 && topRaw()?.financial?.passesEmergencyCap"
+            [class.text-[#9A3412]]="!topRaw()?.financial?.passesEmergencyCap"
           >
-            {{ topProgram() ? formatM(topProgram()!.financial.annualGapIdr) : '—' }}
+            {{ topRaw() ? formatM(topRaw()!.financial.netAnnualGapAfterApprovedIdr) : '—' }}
           </div>
         </div>
         <div class="border-t border-[#E2DDD3] py-5 md:border-t-0 md:pl-5">
-          <div class="font-mono text-[10px] uppercase tracking-wider text-[#78716C]">Lolos Batas Rp 20 jt</div>
+          <div class="font-mono text-[10px] uppercase tracking-wider text-[#78716C]">Layak Kendala Primer</div>
           <div class="mt-1 font-mono text-2xl font-semibold text-[#141413] tabular-nums">
-            {{ passingCount() }} / {{ totalCount }}
+            {{ eligibleCount() }} / {{ totalCount }}
           </div>
         </div>
       </section>
@@ -115,7 +130,7 @@ import {
             }
           </div>
 
-          <!-- Funding Scenario & Stress Controls -->
+          <!-- Funding Scenario, Additional Funding & Stress Controls -->
           <div class="space-y-5 rounded-xl border border-[#E2DDD3] bg-white p-5">
             <div>
               <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#141413]">
@@ -142,6 +157,30 @@ import {
 
             <div class="border-t border-[#F2EFE9] pt-4">
               <div class="flex items-center justify-between">
+                <label for="add-fund-slider" class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#141413]">
+                  Dana Tambahan / thn
+                </label>
+                <span class="font-mono text-xs font-semibold text-[#16423C] tabular-nums">
+                  Rp {{ approvedFundingJt() }} jt
+                </span>
+              </div>
+              <input
+                id="add-fund-slider"
+                type="range"
+                min="0"
+                max="150"
+                step="5"
+                [value]="approvedFundingJt()"
+                (input)="onAdditionalFundingChange($event)"
+                class="mt-2 w-full accent-[#16423C]"
+              />
+              <p class="mt-1 text-[10.5px] leading-relaxed text-[#78716C]">
+                Hanya dana sponsor/keluarga resmi yang disetujui — <strong>terpisah</strong> dari cadangan darurat Rp 20 jt/thn.
+              </p>
+            </div>
+
+            <div class="border-t border-[#F2EFE9] pt-4">
+              <div class="flex items-center justify-between">
                 <label for="fx-slider" class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#141413]">
                   Guncangan Kurs (FX)
                 </label>
@@ -164,9 +203,12 @@ import {
                 class="mt-2 w-full accent-[#141413]"
               />
               <div class="mt-1 flex justify-between font-mono text-[10px] text-[#78716C] tabular-nums">
-                <span>-10% (IDR kuat)</span>
+                <span>-10%</span>
                 <span>0%</span>
-                <span>+20% (IDR lemah)</span>
+                <span>+5%</span>
+                <span>+10%</span>
+                <span>+15%</span>
+                <span>+20%</span>
               </div>
             </div>
 
@@ -175,17 +217,17 @@ import {
                 type="button"
                 (click)="toggleHardFilter()"
                 class="flex w-full items-center justify-between gap-3 rounded-md border px-3 py-2.5 text-left text-xs font-medium transition-colors cursor-pointer"
-                [class.border-[#9A3412]]="onlyPassing()"
-                [class.bg-[#F9ECE7]]="onlyPassing()"
-                [class.text-[#9A3412]]="onlyPassing()"
-                [class.border-[#E2DDD3]]="!onlyPassing()"
-                [class.bg-[#F9F8F5]]="!onlyPassing()"
-                [class.text-[#141413]]="!onlyPassing()"
-                [attr.aria-pressed]="onlyPassing()"
+                [class.border-[#9A3412]]="onlyEligible()"
+                [class.bg-[#F9ECE7]]="onlyEligible()"
+                [class.text-[#9A3412]]="onlyEligible()"
+                [class.border-[#E2DDD3]]="!onlyEligible()"
+                [class.bg-[#F9F8F5]]="!onlyEligible()"
+                [class.text-[#141413]]="!onlyEligible()"
+                [attr.aria-pressed]="onlyEligible()"
               >
-                <span>Hanya tampilkan yang lolos ≤ Rp 20 jt/thn</span>
+                <span>Hanya tampilkan yang layak kendala primer</span>
                 <mat-icon class="!h-4 !w-4 !text-[18px] shrink-0">
-                  {{ onlyPassing() ? 'check_box' : 'check_box_outline_blank' }}
+                  {{ onlyEligible() ? 'check_box' : 'check_box_outline_blank' }}
                 </mat-icon>
               </button>
             </div>
@@ -223,34 +265,35 @@ import {
           </div>
         </aside>
 
-        <!-- Right Visualizations & Table -->
+        <!-- Right Visualizations, Table & Evidence Inspector -->
         <section class="space-y-8 lg:col-span-8">
           @if (evaluated().length === 0) {
             <div class="rounded-xl border border-[#9A3412]/40 bg-[#F9ECE7] p-8 text-center">
               <mat-icon class="!h-8 !w-8 !text-[32px] text-[#9A3412]">warning_amber</mat-icon>
               <h2 class="mt-3 font-serif-display text-2xl font-semibold text-[#141413]">
-                Tidak ada program yang lolos kendala keras
+                Tidak ada jalur internasional yang layak kendala primer
               </h2>
               <p class="mt-2 text-sm text-[#7C2D12]">
-                Di bawah skenario beasiswa dan guncangan kurs saat ini, tidak ada opsi dengan celah
-                ≤ Rp 20 jt/tahun. Matikan filter atau beralih ke skenario Beasiswa Penuh — ini sekaligus
-                menunjukkan pentingnya PTN terbaik Indonesia sebagai jaring pengaman nol utang.
+                Di bawah skenario beasiswa, dana tambahan, dan guncangan kurs saat ini, tidak ada opsi
+                yang memenuhi syarat finansial &amp; bebas konflik wajib pulang. Inilah alasan PTN top
+                Indonesia (UI/ITB/UGM) wajib dijaga sebagai jaring pengaman nol utang.
               </p>
               <button
                 type="button"
-                (click)="onlyPassing.set(false)"
+                (click)="onlyEligible.set(false)"
                 class="mt-5 rounded-md bg-[#141413] px-4 py-2 text-xs font-medium text-white cursor-pointer"
               >
-                Tampilkan semua program
+                Tampilkan semua {{ totalCount }} jalur
               </button>
             </div>
           } @else {
             <div class="rounded-xl border border-[#E2DDD3] bg-white p-6">
               <h2 class="font-serif-display text-xl font-semibold text-[#141413]">
-                Peringkat Skor Terbobot
+                Peringkat Skor Terbobot ({{ evaluated().length }} Jalur)
               </h2>
               <p class="mt-1 text-xs text-[#78716C]">
-                Hijau = #1 &amp; lolos kendala keras · Biru = lolos batas darurat · Oranye karat = gagal batas Rp 20 jt/thn
+                Hijau = #1 layak kendala keras · Biru = layak lainnya · Oranye karat = defisit / tidak layak finansial.
+                Skor keyakinan bukti ditampilkan terpisah dan tidak diam-diam mengubah skor.
               </p>
               <div class="mt-4">
                 <app-weighted-bar-chart [programs]="evaluated()" />
@@ -267,56 +310,219 @@ import {
             </div>
 
             <div class="overflow-x-auto rounded-xl border border-[#E2DDD3] bg-white">
-              <table class="w-full min-w-[680px] border-collapse text-left text-xs">
+              <table class="w-full min-w-[760px] border-collapse text-left text-xs">
                 <thead>
                   <tr class="border-b border-[#E2DDD3] bg-[#F2EFE9] font-mono text-[10px] uppercase tracking-wider text-[#57534E]">
-                    <th class="px-4 py-3">#</th>
-                    <th class="px-4 py-3">Program</th>
-                    <th class="px-4 py-3 text-right">Skor</th>
-                    <th class="px-4 py-3 text-right">Celah / thn</th>
-                    <th class="px-4 py-3">Status &amp; Risiko Utama</th>
+                    <th class="px-3.5 py-3">#</th>
+                    <th class="px-3.5 py-3">Jalur &amp; Bond</th>
+                    <th class="px-3.5 py-3 text-right">Skor</th>
+                    <th class="px-3.5 py-3 text-right">Rutin/thn</th>
+                    <th class="px-3.5 py-3 text-right">Awal (1×)</th>
+                    <th class="px-3.5 py-3 text-right">Total Durasi</th>
+                    <th class="px-3.5 py-3">Status &amp; Audit</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-[#E2DDD3]">
                   @for (item of evaluated(); track item.id) {
-                    <tr class="align-top">
-                      <td class="px-4 py-3 font-mono font-semibold text-[#78716C] tabular-nums">{{ item.rank }}</td>
-                      <td class="px-4 py-3">
+                    <tr
+                      class="align-top transition-colors"
+                      [class.bg-[#E8F1EF]/50]="selectedProgramId() === item.id"
+                    >
+                      <td class="px-3.5 py-3 font-mono font-semibold text-[#78716C] tabular-nums">{{ item.rank }}</td>
+                      <td class="px-3.5 py-3">
                         <div class="font-semibold text-[#141413]">{{ item.university }} · {{ item.country }}</div>
                         <div class="text-[#57534E]">{{ item.program }}</div>
+                        <div class="mt-1 flex flex-wrap gap-x-2 font-mono text-[10px] text-[#78716C]">
+                          <span>{{ item.financial.totalYears }} thn</span>
+                          <span>·</span>
+                          <span [class.text-[#9A3412]]="item.bondYears >= 6">{{ item.bondYears }} thn bond</span>
+                          @if (item.requiresWrittenConfirmation) {
+                            <span class="text-[#B45309]">· Wajib konfirmasi tertulis</span>
+                          }
+                        </div>
                       </td>
-                      <td class="px-4 py-3 text-right font-mono font-semibold text-[#141413] tabular-nums">
+                      <td class="px-3.5 py-3 text-right font-mono font-semibold text-[#141413] tabular-nums">
                         {{ item.weightedScore.toFixed(2) }}
+                        <div class="mt-0.5 text-[9.5px] font-normal text-[#78716C]">
+                          {{ item.confidenceSummary.overall }}
+                        </div>
                       </td>
-                      <td class="px-4 py-3 text-right font-mono font-semibold tabular-nums"
-                        [class.text-[#16423C]]="item.financial.passesEmergencyCap"
+                      <td class="px-3.5 py-3 text-right font-mono font-semibold tabular-nums"
+                        [class.text-[#16423C]]="item.financial.netAnnualGapAfterApprovedIdr === 0"
+                        [class.text-[#B45309]]="item.financial.netAnnualGapAfterApprovedIdr > 0 && item.financial.passesEmergencyCap"
                         [class.text-[#9A3412]]="!item.financial.passesEmergencyCap"
                       >
-                        {{ formatM(item.financial.annualGapIdr) }}
+                        {{ formatM(item.financial.netAnnualGapAfterApprovedIdr) }}
                       </td>
-                      <td class="px-4 py-3">
+                      <td class="px-3.5 py-3 text-right font-mono text-[#44403C] tabular-nums">
+                        {{ formatM(item.financial.initialSettlementGapIdr) }}
+                      </td>
+                      <td class="px-3.5 py-3 text-right font-mono text-[#44403C] tabular-nums">
+                        {{ formatM(item.financial.cumulativeTotalGapIdr) }}
+                      </td>
+                      <td class="px-3.5 py-3">
                         <div class="font-mono text-[10px] font-semibold"
-                          [class.text-[#16423C]]="item.financial.passesEmergencyCap"
-                          [class.text-[#9A3412]]="!item.financial.passesEmergencyCap"
+                          [class.text-[#16423C]]="item.eligibleForPrimary"
+                          [class.text-[#B45309]]="!item.eligibleForPrimary && item.financial.statusTier === 'Conditional'"
+                          [class.text-[#9A3412]]="!item.eligibleForPrimary && item.financial.statusTier === 'Not Financially Viable'"
                         >
                           {{ item.financial.statusLabel }}
                         </div>
-                        <p class="mt-0.5 text-[#57534E]">{{ item.mainDownside }}</p>
+                        <button
+                          type="button"
+                          (click)="selectProgram(item.id)"
+                          class="mt-1 inline-flex items-center gap-1 font-mono text-[10px] font-medium text-[#1E3A5F] underline underline-offset-2 cursor-pointer"
+                        >
+                          <span>{{ selectedProgramId() === item.id ? 'Sedang diaudit' : 'Inspeksi bukti' }}</span>
+                        </button>
                       </td>
                     </tr>
                   }
                 </tbody>
               </table>
             </div>
+
+            <!-- Interactive Evidence & Rubric Inspector -->
+            @if (selectedProgram(); as sp) {
+              <div class="rounded-xl border border-[#1E3A5F]/35 bg-white p-6">
+                <div class="flex flex-wrap items-start justify-between gap-4 border-b border-[#E2DDD3] pb-4">
+                  <div>
+                    <p class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#1E3A5F]">
+                      Inspeksi Bukti &amp; Transparansi Skor · {{ sp.id }}
+                    </p>
+                    <h3 class="mt-1 font-serif-display text-2xl font-semibold text-[#141413]">
+                      {{ sp.university }} — {{ sp.program }}
+                    </h3>
+                    <p class="mt-1 text-xs text-[#57534E]">
+                      {{ sp.bondSummary }} · Durasi: {{ sp.duration.durationNote }}
+                    </p>
+                  </div>
+                  <div class="text-right font-mono text-[11px]">
+                    <div class="font-semibold text-[#141413]">Skor {{ sp.weightedScore.toFixed(2) }} / 10</div>
+                    <div class="text-[#78716C]">
+                      Keyakinan: {{ sp.confidenceSummary.overall }}
+                      ({{ sp.confidenceSummary.high }}T / {{ sp.confidenceSummary.medium }}S / {{ sp.confidenceSummary.low }}R)
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mt-4 grid gap-3 rounded-lg bg-[#F9F8F5] p-4 text-xs sm:grid-cols-3">
+                  <div>
+                    <div class="font-mono text-[10px] uppercase tracking-wider text-[#78716C]">Buffer Darurat Terpakai</div>
+                    <div class="mt-1 font-mono font-semibold text-[#141413]">
+                      {{ formatM(sp.financial.emergencyReserveExposureAnnualIdr) }} / {{ formatM(reserveCap) }}
+                    </div>
+                  </div>
+                  <div>
+                    <div class="font-mono text-[10px] uppercase tracking-wider text-[#78716C]">Asumsi Pendanaan</div>
+                    <div class="mt-1 text-[#44403C]">{{ sp.financial.fundingAssumptionNote }}</div>
+                  </div>
+                  <div>
+                    <div class="font-mono text-[10px] uppercase tracking-wider text-[#78716C]">Alasan Eligibilitas</div>
+                    <div class="mt-1 text-[#44403C]">{{ sp.eligibilityReason }}</div>
+                  </div>
+                </div>
+
+                <div class="mt-5 grid gap-3 md:grid-cols-2">
+                  @for (key of criterionKeys; track key) {
+                    <div class="rounded-lg border border-[#E2DDD3] p-3.5 text-xs">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="font-semibold text-[#141413]">{{ criterionLabels[key] }}</span>
+                        <span class="font-mono text-[11px] font-semibold text-[#16423C]">
+                          {{ sp.scores[key].toFixed(1) }} · {{ sp.evidence[key].confidence }}
+                        </span>
+                      </div>
+                      <p class="mt-1.5 leading-relaxed text-[#44403C]">{{ sp.evidence[key].justification }}</p>
+                      <div class="mt-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] text-[#78716C]">
+                        <span>Sumber: {{ sp.evidence[key].sourceIds.join(', ') }}</span>
+                        <span>{{ sp.evidence[key].quantitative ? 'Kuantitatif' : 'Penilaian Terstruktur' }}</span>
+                      </div>
+                      @if (sp.evidence[key].unresolved) {
+                        <div class="mt-1 font-mono text-[10px] text-[#B45309]">
+                          Belum pasti: {{ sp.evidence[key].unresolved }}
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+
+                <div class="mt-4 border-t border-[#F2EFE9] pt-3 text-[11px] text-[#78716C]">
+                  <strong class="text-[#44403C]">Catatan perjalanan kondisional (tidak dihitung sebagai kas rutin):</strong>
+                  {{ sp.conditionalTravelNote }}
+                </div>
+              </div>
+            }
           }
 
+          <!-- Sensitivity Analysis + Rank Shift Table -->
           <div class="rounded-xl border border-[#E2DDD3] bg-white p-6">
             <h2 class="font-serif-display text-xl font-semibold text-[#141413]">
-              Pembanding Sensitivitas Lintas 4 Preset (Beasiswa Penuh, Kurs 0%)
+              Sensitivitas Lintas 4 Preset (Beasiswa Penuh, Kurs 0%, Dana Tambahan Rp {{ approvedFundingJt() }} jt)
             </h2>
             <div class="mt-4">
               <app-sensitivity-chart [data]="sensitivityData()" />
             </div>
+            <div class="mt-4 overflow-x-auto border-t border-[#F2EFE9] pt-4">
+              <table class="w-full min-w-[600px] border-collapse text-left text-xs">
+                <thead>
+                  <tr class="font-mono text-[10px] uppercase tracking-wider text-[#78716C]">
+                    <th class="py-2 pr-3">Preset</th>
+                    <th class="py-2 pr-3">#1 Tanpa Filter</th>
+                    <th class="py-2 pr-3">#1 Layak Kendala</th>
+                    <th class="py-2">Interpretasi</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#F2EFE9]">
+                  @for (row of sensitivityRows(); track row.id) {
+                    <tr class="align-top">
+                      <td class="py-2.5 pr-3 font-semibold text-[#141413] whitespace-nowrap">{{ row.label }}</td>
+                      <td class="py-2.5 pr-3 font-mono text-[11px] text-[#44403C] whitespace-nowrap">
+                        {{ row.topName }} ({{ row.topScore.toFixed(2) }})
+                      </td>
+                      <td class="py-2.5 pr-3 font-mono text-[11px] font-semibold text-[#16423C] whitespace-nowrap">
+                        {{ row.topEligibleName }} ({{ row.topEligibleScore !== null ? row.topEligibleScore.toFixed(2) : '—' }})
+                      </td>
+                      <td class="py-2.5 text-[#57534E]">{{ row.explanation }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Rubric quick reference -->
+          <div class="rounded-xl border border-[#E2DDD3] bg-white p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="font-serif-display text-lg font-semibold text-[#141413]">
+                Referensi Rubrik 1–10 (Anti-Arbitrer)
+              </h2>
+              <button
+                type="button"
+                (click)="showRubrics.set(!showRubrics())"
+                class="rounded-md border border-[#E2DDD3] bg-[#F9F8F5] px-3 py-1.5 font-mono text-[11px] font-medium text-[#141413] cursor-pointer hover:bg-[#F2EFE9]"
+              >
+                {{ showRubrics() ? 'Tutup Rubrik' : 'Buka Rubrik' }}
+              </button>
+            </div>
+            @if (showRubrics()) {
+              <div class="mt-4 grid gap-3 md:grid-cols-2">
+                @for (key of criterionKeys; track key) {
+                  <div class="rounded-lg bg-[#F9F8F5] p-3 text-[11px]">
+                    <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#1E3A5F]">
+                      {{ criterionLabels[key] }}
+                    </div>
+                    <dl class="mt-1.5 space-y-1">
+                      @for (b of rubrics[key]; track b.range) {
+                        <div class="flex gap-2">
+                          <dt class="w-9 shrink-0 font-mono font-semibold text-[#141413]">{{ b.range }}</dt>
+                          <dd class="text-[#44403C]">{{ b.definition }}</dd>
+                        </div>
+                      }
+                    </dl>
+                  </div>
+                }
+              </div>
+            }
           </div>
         </section>
       </div>
@@ -326,6 +532,8 @@ import {
 export class Lab {
   protected readonly criterionKeys = CRITERION_KEYS;
   protected readonly criterionLabels = CRITERION_LABELS;
+  protected readonly rubrics = SCORING_RUBRICS;
+  protected readonly reserveCap = EMERGENCY_RESERVE_ANNUAL_IDR;
   protected readonly totalCount = PROGRAM_EVALUATIONS.length;
 
   protected readonly presets: { id: ScenarioPresetId; label: string }[] = [
@@ -336,8 +544,8 @@ export class Lab {
   ];
 
   protected readonly scenarios: { id: FundingScenarioId; label: string }[] = [
-    { id: 'fully_funded', label: 'Beasiswa Penuh (Best Case)' },
-    { id: 'partially_funded', label: 'Subsidi Parsial (Tuition Only)' },
+    { id: 'fully_funded', label: 'Beasiswa Penuh (Terjamin)' },
+    { id: 'partially_funded', label: 'Subsidi Parsial (Eksplisit)' },
     { id: 'scholarship_rejected', label: 'Tanpa Beasiswa (Mandiri)' },
   ];
 
@@ -345,17 +553,28 @@ export class Lab {
   protected readonly weights = signal<WeightVector>({ ...WEIGHT_PRESETS.baseline.weights });
   protected readonly fundingScenario = signal<FundingScenarioId>('fully_funded');
   protected readonly fxShock = signal(0);
-  protected readonly onlyPassing = signal(false);
+  protected readonly approvedFundingJt = signal(0);
+  protected readonly onlyEligible = signal(false);
+  protected readonly selectedProgramId = signal<string>('jp-mext');
+  protected readonly showRubrics = signal(false);
 
   protected readonly normalized = computed(() => normalizeWeights(this.weights()));
+  protected readonly approvedFundingIdr = computed(() => this.approvedFundingJt() * 1_000_000);
 
   protected readonly activePresetDescription = computed(() => {
     const p = this.activePreset();
-    return p ? WEIGHT_PRESETS[p].description : 'Bobot kustom pengguna (sudah dinormalisasi ke 100%).';
+    return p ? WEIGHT_PRESETS[p].description : 'Bobot kustom pengguna (otomatis dinormalisasi ke 100%).';
   });
 
   protected readonly allEvaluated = computed(() =>
-    evaluatePrograms(PROGRAM_EVALUATIONS, this.weights(), this.fundingScenario(), this.fxShock(), false),
+    evaluatePrograms(
+      PROGRAM_EVALUATIONS,
+      this.weights(),
+      this.fundingScenario(),
+      this.fxShock(),
+      false,
+      this.approvedFundingIdr(),
+    ),
   );
 
   protected readonly evaluated = computed(() =>
@@ -364,20 +583,46 @@ export class Lab {
       this.weights(),
       this.fundingScenario(),
       this.fxShock(),
-      this.onlyPassing(),
+      this.onlyEligible(),
+      this.approvedFundingIdr(),
     ),
   );
 
-  protected readonly passingCount = computed(
-    () => this.allEvaluated().filter((item) => item.financial.passesEmergencyCap).length,
+  protected readonly eligibleCount = computed(
+    () => this.allEvaluated().filter((item) => item.eligibleForPrimary).length,
   );
 
-  protected readonly topProgram = computed(() => {
+  protected readonly topRaw = computed(() => {
     const list = this.evaluated();
     return list.length > 0 ? list[0] : null;
   });
 
-  protected readonly sensitivityData = computed(() => runSensitivityAnalysis(PROGRAM_EVALUATIONS));
+  protected readonly topEligible = computed<EvaluatedProgram | null>(() => {
+    const list = this.allEvaluated().filter((item) => item.eligibleForPrimary);
+    return list.length > 0 ? list[0] : null;
+  });
+
+  protected readonly selectedProgram = computed(() => {
+    const id = this.selectedProgramId();
+    return this.allEvaluated().find((p) => p.id === id) ?? this.allEvaluated()[0] ?? null;
+  });
+
+  protected readonly sensitivityData = computed(() =>
+    runSensitivityAnalysis(PROGRAM_EVALUATIONS, this.approvedFundingIdr()),
+  );
+
+  protected readonly sensitivityRows = computed(() => {
+    const data = this.sensitivityData();
+    return (['baseline', 'funding_first', 'career_first', 'academic_first'] as const).map((id) => ({
+      id,
+      label: WEIGHT_PRESETS[id].label,
+      topName: data[id].topName.split(' — ')[0],
+      topScore: data[id].topScore,
+      topEligibleName: data[id].topEligibleName.split(' — ')[0],
+      topEligibleScore: data[id].topEligibleScore,
+      explanation: data[id].explanation,
+    }));
+  });
 
   protected applyPreset(id: ScenarioPresetId): void {
     this.activePreset.set(id);
@@ -397,8 +642,18 @@ export class Lab {
     this.fxShock.set(Number.isFinite(val) ? val : 0);
   }
 
+  protected onAdditionalFundingChange(event: Event): void {
+    const target = event.target as HTMLInputElement;
+    const val = Number(target.value);
+    this.approvedFundingJt.set(Number.isFinite(val) ? Math.max(0, val) : 0);
+  }
+
   protected toggleHardFilter(): void {
-    this.onlyPassing.update((v) => !v);
+    this.onlyEligible.update((v) => !v);
+  }
+
+  protected selectProgram(id: string): void {
+    this.selectedProgramId.set(id);
   }
 
   protected resetLab(): void {
@@ -406,7 +661,9 @@ export class Lab {
     this.weights.set({ ...WEIGHT_PRESETS.baseline.weights });
     this.fundingScenario.set('fully_funded');
     this.fxShock.set(0);
-    this.onlyPassing.set(false);
+    this.approvedFundingJt.set(0);
+    this.onlyEligible.set(false);
+    this.selectedProgramId.set('jp-mext');
   }
 
   protected formatM(idr: number): string {

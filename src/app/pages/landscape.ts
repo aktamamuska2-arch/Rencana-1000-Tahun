@@ -2,9 +2,11 @@ import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/c
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import {
+  CITATIONS,
   COUNTRIES,
   DISCIPLINE_MATRIX,
   FX_RATES,
+  IMMIGRATION_REALITY,
   PROGRAM_EVALUATIONS,
   RESEARCH_ACCESS_DATE,
   RISK_REGISTER,
@@ -12,6 +14,7 @@ import {
   SCHOLARSHIPS,
   STUDENT_PROFILE_AUDIT,
 } from '../data/handbook-data';
+import { SHOWROOM_DOCUMENTS } from '../data/showroom-docs';
 import {
   type FundingScenarioId,
   WEIGHT_PRESETS,
@@ -59,8 +62,8 @@ import {
         </h1>
         <p class="mt-4 max-w-2xl text-base leading-relaxed text-[#57534E]">
           Peta komparatif menyeluruh pendidikan sarjana rekayasa lintas enam negara tujuan utama,
-          beserta skema beasiswa, realitas biaya hidup, imigrasi kerja, dan risiko struktural.
-          Seluruh data terverifikasi per {{ accessDate }}.
+          mencakup audit {{ scholarships.length }} skema beasiswa (bond, restriksi ganda, tanpa jaminan kerja),
+          realitas biaya hidup, 7 mekanisme imigrasi, dan risiko struktural. Terverifikasi per {{ accessDate }}.
         </p>
       </header>
 
@@ -98,9 +101,10 @@ import {
             <p class="drop-cap mt-5 text-sm leading-7 text-[#44403C]">
               Perencanaan studi sarjana luar negeri bagi lulusan SMA Indonesia tidak berhenti pada
               penerimaan universitas. Keberhasilan sebenarnya ditentukan oleh kesinambungan lima
-              tahap: kesiapan akademik dan bahasa, pengamanan beasiswa penuh tanpa celah operasional
-              berbahaya, ketahanan IPK saat kuliah, konversi menuju izin tinggal pencari kerja,
-              serta pemenuhan syarat visa kerja profesional di negara tujuan.
+              tahap: kesiapan akademik dan bahasa, pengamanan beasiswa penuh dengan memahami kontrak
+              ikatan dinas, ketahanan IPK saat kuliah, konversi menuju izin tinggal pencari kerja,
+              serta pemenuhan syarat visa kerja profesional di negara tujuan — tanpa menganggap bond
+              sebagai jaminan kerja otomatis.
             </p>
 
             <div class="mt-8 overflow-x-auto rounded-xl border border-[#E2DDD3] bg-white p-6">
@@ -313,17 +317,24 @@ import {
           <section id="bab-04" class="scroll-mt-24 border-t border-[#E2DDD3] pt-12">
             <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-[#1E3A5F]">Bab 04</p>
             <h2 class="mt-1 font-serif-display text-3xl font-semibold text-[#141413]">
-              Arsitektur Beasiswa &amp; Cakupan Riil
+              Audit Beasiswa: Bond, Restriksi &amp; Cakupan Riil
             </h2>
             <p class="mt-3 text-sm text-[#57534E]">
-              Perbandingan persentase cakupan uang kuliah, biaya hidup, dan hunian dari {{ scholarships.length }} skema beasiswa
-              (termasuk perbandingan BIM &amp; Beasiswa Garuda S1 dari <code>umum.pdf</code>).
-              Label "fully funded" sering menyembunyikan celah asrama, biaya perjalanan, atau klausul wajib pulang.
+              Perbandingan persentase cakupan uang kuliah, biaya hidup, dan hunian dari {{ scholarships.length }} skema beasiswa.
+              Kini dilengkapi tipe subsidi/waiver, durasi cakupan, larangan beasiswa ganda (<em>concurrent awards</em>),
+              status ikatan dinas, dan penegasan eksplisit bahwa <strong>tidak ada beasiswa yang menjamin pekerjaan</strong>.
             </p>
-            <div class="mt-4 rounded-lg border border-[#9A3412]/30 bg-[#F9ECE7] p-4 text-xs leading-relaxed text-[#7C2D12]">
-              <strong>Peringatan Konflik Yuridis (Audit A9 · P01):</strong> Beasiswa pemerintah Indonesia
-              (<em>BIM</em> &amp; <em>Beasiswa Garuda S1</em>) mewajibkan penerimanya kembali ke Indonesia pasca-lulus,
-              sehingga berbenturan secara hukum dengan target langsung bekerja penuh waktu di negara tujuan setelah S1.
+            <div class="mt-4 grid gap-3 md:grid-cols-2">
+              <div class="rounded-lg border border-[#9A3412]/35 bg-[#F9ECE7] p-4 text-xs leading-relaxed text-[#7C2D12]">
+                <strong>Koreksi P0 NUS S&amp;T (Audit A4 &amp; A10):</strong> NUS S&amp;T mewajibkan <strong>bond 6 tahun</strong>
+                di perusahaan terdaftar SG (bukan 3 tahun!) + wajib MOE Tuition Grant; overlap kontrak dengan 3 thn MOE TG
+                <strong>perlu konfirmasi tertulis</strong>. NUS AUS tidak punya bond beasiswa terpisah (hanya 3 thn MOE TG).
+              </div>
+              <div class="rounded-lg border border-[#9A3412]/30 bg-[#F9ECE7] p-4 text-xs leading-relaxed text-[#7C2D12]">
+                <strong>Konflik Yuridis RI (Audit A9):</strong> <em>BIM</em> &amp; <em>Beasiswa Garuda S1</em>
+                mewajibkan kembali &amp; berkontribusi di Indonesia pasca-lulus (panduan Garuda: 2× masa studi + penyesuaian),
+                berkonflik langsung dengan target bekerja langsung di negara tujuan.
+              </div>
             </div>
 
             <div class="mt-6 rounded-xl border border-[#E2DDD3] bg-white p-6">
@@ -331,32 +342,51 @@ import {
             </div>
 
             <div class="mt-6 overflow-x-auto rounded-xl border border-[#E2DDD3] bg-white">
-              <table class="w-full min-w-[720px] border-collapse text-left text-xs">
+              <table class="w-full min-w-[860px] border-collapse text-left text-xs">
                 <thead>
                   <tr class="border-b border-[#E2DDD3] bg-[#F2EFE9] font-mono text-[10px] uppercase tracking-wider text-[#57534E]">
-                    <th class="px-4 py-3">Skema</th>
-                    <th class="px-4 py-3">Negara</th>
-                    <th class="px-4 py-3">Ikatan Dinas</th>
-                    <th class="px-4 py-3">Syarat IPK</th>
-                    <th class="px-4 py-3">Status</th>
+                    <th class="px-4 py-3">Skema &amp; Tipe Kuliah</th>
+                    <th class="px-4 py-3">Durasi &amp; Negara</th>
+                    <th class="px-4 py-3">Bond &amp; Jaminan Kerja</th>
+                    <th class="px-4 py-3">Restriksi Ganda / Pulang</th>
+                    <th class="px-4 py-3">Status &amp; Verifikasi</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-[#E2DDD3]">
                   @for (s of scholarships; track s.id) {
-                    <tr class="align-top">
-                      <td class="px-4 py-3">
+                    <tr class="align-top" [class.bg-[#F9ECE7]/35]="s.confirmationStatus === 'Perlu Konfirmasi Resmi'">
+                      <td class="px-4 py-3.5">
                         <div class="font-semibold text-[#141413]">{{ s.name }}</div>
-                        <div class="mt-0.5 text-[#57534E]">{{ s.benefitSummary }}</div>
+                        <div class="mt-0.5 font-mono text-[10px] text-[#1E3A5F]">{{ s.tuitionType }} · IPK: {{ s.gpaRenewal }}</div>
+                        <div class="mt-1 text-[#57534E]">{{ s.benefitSummary }}</div>
                       </td>
-                      <td class="px-4 py-3 whitespace-nowrap text-[#44403C]">{{ s.country }}</td>
-                      <td class="px-4 py-3 text-[#44403C]">{{ s.bond }}</td>
-                      <td class="px-4 py-3 text-[#44403C]">{{ s.gpaRenewal }}</td>
-                      <td class="px-4 py-3 whitespace-nowrap font-mono text-[10px] font-semibold"
-                        [class.text-[#16423C]]="s.status === 'Target Utama'"
-                        [class.text-[#1E3A5F]]="s.status === 'Target Sekunder'"
-                        [class.text-[#9A3412]]="s.status === 'Tidak Layak Mandiri' || s.status === 'Alternatif Bersyarat' || s.status === 'Konflik Tujuan (Wajib Pulang)'"
-                      >
-                        {{ s.status }}
+                      <td class="px-4 py-3.5 text-[#44403C]">
+                        <div class="font-medium text-[#141413]">{{ s.country }}</div>
+                        <div class="mt-0.5 text-[11px] text-[#78716C]">{{ s.coverageDuration }}</div>
+                      </td>
+                      <td class="px-4 py-3.5 text-[#44403C]">
+                        <div class="font-medium text-[#141413]">{{ s.bond }}</div>
+                        <div class="mt-1 text-[11px] text-[#78716C]">{{ s.employmentGuarantee }}</div>
+                      </td>
+                      <td class="px-4 py-3.5 text-[#44403C]">
+                        <div><strong class="text-[#141413]">Ganda:</strong> {{ s.concurrentRestriction }}</div>
+                        <div class="mt-1"><strong class="text-[#141413]">Pulang:</strong> {{ s.returnHomeObligation }}</div>
+                      </td>
+                      <td class="px-4 py-3.5 whitespace-nowrap">
+                        <div class="font-mono text-[10px] font-semibold"
+                          [class.text-[#16423C]]="s.status === 'Target Utama'"
+                          [class.text-[#1E3A5F]]="s.status === 'Target Sekunder'"
+                          [class.text-[#9A3412]]="s.status === 'Tidak Layak Mandiri' || s.status === 'Alternatif Bersyarat' || s.status === 'Konflik Tujuan (Wajib Pulang)'"
+                        >
+                          {{ s.status }}
+                        </div>
+                        <div class="mt-1 font-mono text-[9.5px]"
+                          [class.text-[#B45309]]="s.confirmationStatus === 'Perlu Konfirmasi Resmi'"
+                          [class.text-[#1E3A5F]]="s.confirmationStatus === 'Menunggu 2028'"
+                          [class.text-[#78716C]]="s.confirmationStatus === 'Terverifikasi'"
+                        >
+                          {{ s.confirmationStatus }} · {{ s.citationId }}
+                        </div>
                       </td>
                     </tr>
                   }
@@ -373,8 +403,9 @@ import {
             </h2>
             <p class="mt-3 text-sm text-[#57534E]">
               Cadangan darurat keluarga sebesar <strong class="text-[#141413]">Rp 20.000.000/tahun</strong>
-              diperlakukan sebagai batas keras risiko, bukan dana operasional rutin. Ganti skenario untuk melihat
-              dampak kegagalan beasiswa.
+              dipisahkan tegas sebagai penyangga risiko — <em>bukan</em> pendapatan operasional rutin.
+              Perhitungan memakai durasi riil tiap program (MEXT 5 thn, BME 3,5 thn, KIT 4 thn, lainnya 4 thn)
+              dan memisahkan biaya kedatangan satu kali.
             </p>
 
             <div class="mt-5 flex flex-wrap gap-2">
@@ -404,34 +435,49 @@ import {
                 <span>{{ fx.label }}</span>
               }
             </div>
+            <p class="mt-2 font-mono text-[10px] text-[#78716C]">
+              Kurs referensi perencanaan indikatif per {{ accessDate }} — sensitivitas depresiasi +5%/+10%/+15% diuji di Volume 02 &amp; Decision Lab.
+            </p>
           </section>
 
-          <!-- Chapter 06: Post-Study Immigration -->
+          <!-- Chapter 06: Post-Study Immigration (7-Mechanism Matrix) -->
           <section id="bab-06" class="scroll-mt-24 border-t border-[#E2DDD3] pt-12">
             <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-[#1E3A5F]">Bab 06</p>
             <h2 class="mt-1 font-serif-display text-3xl font-semibold text-[#141413]">
-              Izin Kerja &amp; Imigrasi Pasca-Lulus
+              Realitas Imigrasi: 7 Mekanisme Terpisah
             </h2>
             <p class="mt-3 text-sm text-[#57534E]">
-              Status lulusan dari universitas top tidak pernah otomatis menjamin izin kerja atau residensi permanen.
+              Bond beasiswa, kewajiban Tuition Grant, izin cari kerja, izin kerja utama, jalur alternatif,
+              realitas rekrutmen, dan jaminan kerja adalah tujuh mekanisme hukum yang berbeda — tidak boleh disatukan.
             </p>
             <div class="mt-6 overflow-x-auto rounded-xl border border-[#E2DDD3] bg-white">
-              <table class="w-full min-w-[680px] border-collapse text-left text-xs">
+              <table class="w-full min-w-[920px] border-collapse text-left text-xs">
                 <thead>
                   <tr class="border-b border-[#E2DDD3] bg-[#F2EFE9] font-mono text-[10px] uppercase tracking-wider text-[#57534E]">
-                    <th class="px-4 py-3">Negara</th>
-                    <th class="px-4 py-3">Izin Cari Kerja</th>
-                    <th class="px-4 py-3">Jalur Visa Kerja Utama</th>
-                    <th class="px-4 py-3">Bahasa Kerja</th>
+                    <th class="px-3.5 py-3">Negara</th>
+                    <th class="px-3.5 py-3">1. Bond Beasiswa</th>
+                    <th class="px-3.5 py-3">2. Kewajiban TG</th>
+                    <th class="px-3.5 py-3">3. Izin Cari Kerja</th>
+                    <th class="px-3.5 py-3">4. Visa Kerja Utama</th>
+                    <th class="px-3.5 py-3">5. Alternatif</th>
+                    <th class="px-3.5 py-3">6. Realitas Rekrutmen</th>
+                    <th class="px-3.5 py-3">7. Jaminan Kerja</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-[#E2DDD3]">
-                  @for (c of countries; track c.id) {
+                  @for (row of immigrationReality; track row.country) {
                     <tr class="align-top">
-                      <td class="px-4 py-3 font-semibold text-[#141413]">{{ c.name }}</td>
-                      <td class="px-4 py-3 text-[#44403C]">{{ c.postStudyPermit }}</td>
-                      <td class="px-4 py-3 text-[#44403C]">{{ c.workPermitPath }}</td>
-                      <td class="px-4 py-3 text-[#44403C]">{{ c.jobLanguage }}</td>
+                      <td class="px-3.5 py-3.5 font-semibold text-[#141413] whitespace-nowrap">
+                        {{ row.country }}
+                        <div class="mt-0.5 font-mono text-[9.5px] font-normal text-[#78716C]">{{ row.sourceId }}</div>
+                      </td>
+                      <td class="px-3.5 py-3.5 text-[#44403C]">{{ row.scholarshipBond }}</td>
+                      <td class="px-3.5 py-3.5 text-[#44403C]">{{ row.tuitionGrantObligation }}</td>
+                      <td class="px-3.5 py-3.5 text-[#44403C]">{{ row.jobSearchPermit }}</td>
+                      <td class="px-3.5 py-3.5 text-[#44403C]">{{ row.primaryWorkPass }}</td>
+                      <td class="px-3.5 py-3.5 text-[#44403C]">{{ row.alternativePass }}</td>
+                      <td class="px-3.5 py-3.5 text-[#44403C]">{{ row.employerRecruitmentReality }}</td>
+                      <td class="px-3.5 py-3.5 font-medium text-[#9A3412]">{{ row.guaranteedEmployment }}</td>
                     </tr>
                   }
                 </tbody>
@@ -459,6 +505,9 @@ import {
             <h2 class="mt-1 font-serif-display text-3xl font-semibold text-[#141413]">
               Matriks Evaluasi Negara (10 Dimensi)
             </h2>
+            <p class="mt-2 text-xs text-[#78716C]">
+              Skor negara makro (1–10) sebagai gambaran umum; keputusan akhir wajib menggunakan evaluasi tingkat program di Volume 02 &amp; Decision Lab.
+            </p>
             <div class="mt-6 overflow-x-auto rounded-xl border border-[#E2DDD3] bg-white">
               <table class="w-full min-w-[700px] border-collapse text-left text-xs tabular-nums">
                 <thead>
@@ -562,12 +611,13 @@ import {
               Kesimpulan Strategis &amp; Edisi Cetak
             </h2>
             <p class="mt-4 text-sm leading-7 text-[#44403C]">
-              Secara makro, tidak ada satu negara yang sempurna di semua dimensi: Singapura
-              memimpin kecocokan ISE berbahasa Inggris tetapi menuntut beasiswa kompetitif dan
-              kewaspadaan atas EP S$6.000 (2027); Jepang MEXT menawarkan kestabilan finansial
-              paling aman tanpa ikatan dinas; Taiwan unggul dalam izin kerja terbuka 1+1 tahun;
-              sementara Jerman paling kuat untuk imigrasi jangka panjang tetapi gagal kendala
-              finansial S1 bagi lulusan SMA Indonesia.
+              Secara makro, tidak ada satu negara yang sempurna di semua dimensi: <strong>Jepang MEXT</strong>
+              menawarkan keberlanjutan finansial paling aman (defisit rutin Rp 0/thn &amp; bebas ikatan dinas);
+              <strong>Singapura</strong> memimpin kecocokan ISE berbahasa Inggris tetapi menuntut beasiswa penuh,
+              kesadaran bond <strong>6 tahun</strong> pada NUS S&amp;T (perlu konfirmasi tertulis overlap 3 thn MOE TG),
+              dan kesiapan menghadapi EP S$6.000 (2027) tanpa jaminan kerja; <strong>Taiwan</strong> unggul dalam
+              izin kerja terbuka 1+1 tahun tetapi bersifat bersyarat; sedangkan <strong>Jerman</strong> paling kuat
+              untuk imigrasi jangka panjang tetapi gagal kendala finansial S1 bagi lulusan SMA Indonesia.
             </p>
             <div class="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#1E3A5F]/30 bg-[#EBF0F5] p-6">
               <div>
@@ -575,7 +625,7 @@ import {
                   Unduh Edisi Lengkap Volume 01
                 </div>
                 <p class="mt-1 text-xs text-[#44403C]">
-                  19 halaman A4 · Dilengkapi diagram SVG, tabel lengkap, dan daftar 25 sumber (22 web resmi + 3 dokumen awal).
+                  {{ vol1Meta.pages }} halaman A4 · {{ vol1Meta.sizeLabel }} · Dilengkapi diagram SVG, 7 mekanisme imigrasi, dan {{ citationCount }} sumber ({{ officialCount }} web resmi + {{ studentDocCount }} dokumen awal).
                 </p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
@@ -608,9 +658,14 @@ export class Landscape {
   protected readonly countries = COUNTRIES;
   protected readonly disciplineMatrix = DISCIPLINE_MATRIX;
   protected readonly scholarships = SCHOLARSHIPS;
+  protected readonly immigrationReality = IMMIGRATION_REALITY;
   protected readonly risks = RISK_REGISTER;
   protected readonly roadmap = ROADMAP_2028;
   protected readonly accreditationCodes = STUDENT_PROFILE_AUDIT.accreditationCodes;
+  protected readonly citationCount = CITATIONS.length;
+  protected readonly officialCount = CITATIONS.filter((c) => c.tier !== 'Dokumen Awal Siswa').length;
+  protected readonly studentDocCount = CITATIONS.filter((c) => c.tier === 'Dokumen Awal Siswa').length;
+  protected readonly vol1Meta = SHOWROOM_DOCUMENTS.find((d) => d.id === 'vol1')!;
 
   protected readonly selectedCountryId = signal('sg');
   protected readonly fundingScenario = signal<FundingScenarioId>('fully_funded');
@@ -621,7 +676,7 @@ export class Landscape {
     { id: 'bab-03', num: '03', title: '6 Negara' },
     { id: 'bab-04', num: '04', title: 'Beasiswa' },
     { id: 'bab-05', num: '05', title: 'Biaya Riil' },
-    { id: 'bab-06', num: '06', title: 'Imigrasi' },
+    { id: 'bab-06', num: '06', title: '7 Visa' },
     { id: 'bab-07', num: '07', title: 'Matriks 10D' },
     { id: 'bab-08', num: '08', title: 'Risiko' },
     { id: 'bab-09', num: '09', title: 'Roadmap 2028' },
@@ -629,16 +684,16 @@ export class Landscape {
   ];
 
   protected readonly pathwayStages = [
-    { num: '01', title: 'Kesiapan SMA', line1: 'Rapor, IELTS 6.5+', line2: 'Proyek Data/ISE' },
-    { num: '02', title: 'Seleksi & Dana', line1: 'Beasiswa Penuh', line2: 'Audit Kontrak' },
-    { num: '03', title: 'Studi S1', line1: '4–5 Thn, IPK Aman', line2: 'Magang Industri' },
+    { num: '01', title: 'Kesiapan SMA', line1: 'Rapor, IELTS 6.5+', line2: 'Riset Jujur' },
+    { num: '02', title: 'Seleksi & Dana', line1: 'Beasiswa Penuh', line2: 'Audit Bond' },
+    { num: '03', title: 'Studi S1', line1: '3,5–5 Thn Riil', line2: 'Magang Industri' },
     { num: '04', title: 'Transisi Kerja', line1: 'LTVP / D-10 / ARC', line2: 'Rekrutmen Lokal' },
-    { num: '05', title: 'Karier Global', line1: 'EP / E-7 / Blue Card', line2: 'Mobilitas Lintas' },
+    { num: '05', title: 'Karier Global', line1: 'EP / E-7 / Blue Card', line2: 'Tanpa Jaminan' },
   ];
 
   protected readonly fundingScenarios: { id: FundingScenarioId; label: string }[] = [
     { id: 'fully_funded', label: 'Beasiswa Penuh' },
-    { id: 'partially_funded', label: 'Subsidi Parsial' },
+    { id: 'partially_funded', label: 'Subsidi Parsial (Eksplisit)' },
     { id: 'scholarship_rejected', label: 'Tanpa Beasiswa' },
   ];
 
