@@ -1,0 +1,359 @@
+@import url('https://fonts.googleapis.com/icon?family=Material+Icons');
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --color-paper: #F9F8F5;
+  --color-paper-warm: #F2EFE9;
+  --color-surface: #FFFFFF;
+  --color-ink: #141413;
+  --color-ink-muted: #57534E;
+  --color-ink-subtle: #78716C;
+  --color-rule: #E2DDD3;
+  --color-rule-strong: #C9C1B2;
+  --color-lapis: #1E3A5F;
+  --color-lapis-soft: #EBF0F5;
+  --color-forest: #16423C;
+  --color-forest-soft: #E8F1EF;
+  --color-ochre: #9A3412;
+  --color-ochre-soft: #F9ECE7;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, .font-serif-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.drop-cap::first-letter {
+  font-family: var(--font-display);
+  font-size: 3.1rem;
+  font-weight: 600;
+  float: left;
+  line-height: 0.85;
+  margin-right: 0.65rem;
+  margin-top: 0.25rem;
+  color: var(--color-lapis);
+}
+
+.drop-cap-forest::first-letter {
+  font-family: var(--font-display);
+  font-size: 3.1rem;
+  font-weight: 600;
+  float: left;
+  line-height: 0.85;
+  margin-right: 0.65rem;
+  margin-top: 0.25rem;
+  color: var(--color-forest);
+}
+
+/* Smooth PDF reading canvas transitions */
+.pdf-paper-canvas {
+  transition: filter 220ms ease, box-shadow 220ms ease;
+}
+
+.pdf-paper-night {
+  filter: invert(0.92) hue-rotate(180deg) contrast(0.94);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+/* =========================================================
+ * Swiss Editorial Dark Mode (activated via html.dark)
+ * Remaps the exact handbook palette cleanly across all views
+ * ========================================================= */
+html.dark {
+  --color-paper: #0F1211;
+  --color-paper-warm: #171B1A;
+  --color-surface: #141817;
+  --color-ink: #F1EFEA;
+  --color-ink-muted: #C2BCB0;
+  --color-ink-subtle: #969084;
+  --color-rule: #282E2B;
+  --color-rule-strong: #3B433F;
+  --color-lapis: #79AEE8;
+  --color-lapis-soft: #172435;
+  --color-forest: #57C2AA;
+  --color-forest-soft: #132924;
+  --color-ochre: #F29468;
+  --color-ochre-soft: #2E1913;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+}
+
+html.dark body {
+  background-color: #0F1211;
+  color: #F1EFEA;
+}
+
+/* Surfaces & Backgrounds */
+html.dark .bg-\[\#F9F8F5\],
+html.dark .bg-\[\#F9F8F5\]\/95 {
+  background-color: #0F1211 !important;
+}
+html.dark .bg-\[\#F9F8F5\]\/95 {
+  background-color: rgba(15, 18, 17, 0.92) !important;
+}
+html.dark .bg-\[\#F2EFE9\],
+html.dark .bg-\[\#F2EFE9\]\/60 {
+  background-color: #171B1A !important;
+}
+html.dark .bg-\[\#EAE6DE\] {
+  background-color: #0B0D0C !important;
+}
+html.dark .bg-white,
+html.dark .bg-\[\#FFFFFF\] {
+  background-color: #141817 !important;
+}
+html.dark .bg-\[\#E8F1EF\],
+html.dark .bg-\[\#E8F1EF\]\/60 {
+  background-color: #132924 !important;
+}
+html.dark .bg-\[\#EBF0F5\] {
+  background-color: #172435 !important;
+}
+html.dark .bg-\[\#F9ECE7\] {
+  background-color: #2E1913 !important;
+}
+html.dark .bg-\[\#141413\] {
+  background-color: #F1EFEA !important;
+  color: #141413 !important;
+}
+html.dark .bg-\[\#141413\].text-white {
+  color: #141413 !important;
+}
+html.dark .hover\:bg-\[\#292524\]:hover {
+  background-color: #DDD7CB !important;
+}
+html.dark .hover\:bg-\[\#F2EFE9\]:hover {
+  background-color: #1E2422 !important;
+}
+html.dark .hover\:bg-\[\#F9F8F5\]:hover {
+  background-color: #1A201E !important;
+}
+html.dark .hover\:bg-\[\#EBF0F5\]:hover {
+  background-color: #1D3048 !important;
+}
+html.dark .hover\:bg-\[\#E8F1EF\]:hover,
+html.dark .hover\:bg-\[\#DCEAE6\]:hover {
+  background-color: #18362F !important;
+}
+
+/* Primary Colored CTA Buttons stay crisp and high-contrast */
+html.dark .bg-\[\#1E3A5F\] {
+  background-color: #255084 !important;
+}
+html.dark .hover\:bg-\[\#162C49\]:hover {
+  background-color: #2E619E !important;
+}
+html.dark .bg-\[\#16423C\] {
+  background-color: #1D6155 !important;
+}
+html.dark .hover\:bg-\[\#10302B\]:hover {
+  background-color: #237567 !important;
+}
+
+/* Typography & Accents */
+html.dark .text-\[\#141413\] {
+  color: #F1EFEA !important;
+}
+html.dark .bg-\[\#141413\] .text-white,
+html.dark button.bg-\[\#141413\],
+html.dark a.bg-\[\#141413\] {
+  color: #141413 !important;
+}
+html.dark .text-\[\#44403C\],
+html.dark .text-\[\#57534E\] {
+  color: #C2BCB0 !important;
+}
+html.dark .text-\[\#78716C\] {
+  color: #969084 !important;
+}
+html.dark .text-\[\#1E3A5F\] {
+  color: #79AEE8 !important;
+}
+html.dark .text-\[\#16423C\],
+html.dark .text-\[\#1E3A36\] {
+  color: #57C2AA !important;
+}
+html.dark .text-\[\#9A3412\],
+html.dark .text-\[\#7C2D12\] {
+  color: #F29468 !important;
+}
+html.dark .hover\:text-\[\#141413\]:hover {
+  color: #FFFFFF !important;
+}
+html.dark .hover\:text-\[\#1E3A5F\]:hover {
+  color: #9AC4F2 !important;
+}
+html.dark .text-\[\#C9C1B2\] {
+  color: #505B55 !important;
+}
+html.dark .hover\:text-\[\#10302B\]:hover,
+html.dark .hover\:text-\[\#16423C\]:hover {
+  color: #76D6C0 !important;
+}
+html.dark .hover\:text-\[\#9A3412\]:hover {
+  color: #F8AC87 !important;
+}
+
+/* Borders */
+html.dark .border-\[\#E2DDD3\],
+html.dark .border-\[\#F2EFE9\],
+html.dark .divide-\[\#E2DDD3\] > :not(:first-child) {
+  border-color: #282E2B !important;
+}
+html.dark .border-\[\#C9C1B2\] {
+  border-color: #3B433F !important;
+}
+html.dark .border-\[\#141413\] {
+  border-color: #F1EFEA !important;
+}
+html.dark .border-\[\#1E3A5F\],
+html.dark .border-\[\#1E3A5F\]\/30,
+html.dark .border-\[\#1E3A5F\]\/40 {
+  border-color: rgba(121, 174, 232, 0.45) !important;
+}
+html.dark .border-\[\#16423C\],
+html.dark .border-\[\#16423C\]\/20,
+html.dark .border-\[\#16423C\]\/30,
+html.dark .border-\[\#16423C\]\/35,
+html.dark .border-\[\#16423C\]\/40 {
+  border-color: rgba(87, 194, 170, 0.42) !important;
+}
+html.dark .border-\[\#9A3412\],
+html.dark .border-\[\#9A3412\]\/30,
+html.dark .border-\[\#9A3412\]\/35,
+html.dark .border-\[\#9A3412\]\/40 {
+  border-color: rgba(242, 148, 104, 0.45) !important;
+}
+html.dark .hover\:border-\[\#C9C1B2\]:hover {
+  border-color: #505B55 !important;
+}
+html.dark .hover\:border-\[\#1E3A5F\]:hover {
+  border-color: #79AEE8 !important;
+}
+html.dark .hover\:border-\[\#16423C\]:hover {
+  border-color: #57C2AA !important;
+}
+html.dark .decoration-\[\#C9C1B2\] {
+  text-decoration-color: #4D5651 !important;
+}
+
+/* Form controls */
+html.dark input,
+html.dark select {
+  background-color: #1A1F1D;
+  color: #F1EFEA;
+  border-color: #3B433F;
+}
+html.dark input::placeholder {
+  color: #847F74;
+}
+
+/* Inline SVG Charts adapt smoothly to Dark Mode */
+html.dark svg text[fill="#141413"] {
+  fill: #F1EFEA;
+}
+html.dark svg text[fill="#44403C"],
+html.dark svg text[fill="#57534E"] {
+  fill: #C2BCB0;
+}
+html.dark svg text[fill="#78716C"] {
+  fill: #969084;
+}
+html.dark svg text[fill="#16423C"] {
+  fill: #57C2AA;
+}
+html.dark svg text[fill="#9A3412"] {
+  fill: #F29468;
+}
+html.dark svg text[fill="#1E3A5F"] {
+  fill: #79AEE8;
+}
+html.dark svg rect[fill="#EAE6DE"] {
+  fill: #232A27;
+}
+html.dark svg rect[fill="#F9F8F5"] {
+  fill: #1A201E;
+}
+html.dark svg rect[fill="#F0C8BC"] {
+  fill: #5C2B1E;
+}
+html.dark svg rect[fill="#F4E3D1"] {
+  fill: #4A3820;
+}
+html.dark svg rect[fill="#E2EFEA"] {
+  fill: #193A32;
+}
+html.dark svg rect[stroke="#C9C1B2"] {
+  stroke: #3B433F;
+}
+html.dark svg line[stroke="#E5E1D8"],
+html.dark svg line[stroke="#DDD8CE"] {
+  stroke: #2B322F;
+}
+html.dark svg line[stroke="#9A3412"] {
+  stroke: #F29468;
+}
+html.dark svg path[stroke="#78716C"] {
+  stroke: #969084;
+}
+html.dark svg rect[fill="#1E3A5F"],
+html.dark svg path[stroke="#1E3A5F"] {
+  fill: #255084;
+}
+html.dark svg rect[fill="#16423C"] {
+  fill: #1D6155;
+}
+html.dark svg path[stroke="#1E3A5F"] {
+  fill: none;
+  stroke: #79AEE8;
+}
+html.dark svg path[stroke="#16423C"] {
+  stroke: #57C2AA;
+}
+html.dark svg circle[fill="#16423C"] {
+  fill: #57C2AA;
+}
+html.dark svg circle[fill="#1E3A5F"] {
+  fill: #79AEE8;
+}
+html.dark svg path[stroke="#9A3412"] {
+  stroke: #F29468;
+}
+html.dark svg circle[fill="#9A3412"] {
+  fill: #F29468;
+}
+html.dark svg path[stroke="#64748B"] {
+  stroke: #94A3B8;
+}
+html.dark svg circle[fill="#64748B"] {
+  fill: #94A3B8;
+}
+html.dark svg path[stroke="#8A6D3B"] {
+  stroke: #D9B372;
+}
+html.dark svg circle[fill="#8A6D3B"] {
+  fill: #D9B372;
+}
+
+/* Keep the PDF canvas itself bright white by default when night mode is off */
+html.dark canvas.pdf-paper-canvas {
+  background-color: #FFFFFF !important;
+}
+

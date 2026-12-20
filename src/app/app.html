@@ -1,0 +1,41 @@
+<div class="flex min-h-screen flex-col bg-[#F9F8F5] text-[#141413]">
+  <app-site-header />
+
+  <main class="flex-1">
+    <router-outlet />
+  </main>
+
+  <footer class="mt-16 border-t border-[#E2DDD3] bg-[#F2EFE9]/60">
+    <div class="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-10 md:flex-row md:items-center md:justify-between">
+      <div>
+        <div class="font-serif-display text-lg font-semibold text-[#141413]">Handbook 2028</div>
+        <p class="mt-1 text-xs text-[#57534E]">
+          Sumber diverifikasi per {{ accessDate }} · Jadwal resmi 2028 menunggu rilis institusi.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-[#44403C]">
+        <a routerLink="/showroom" class="hover:text-[#16423C] underline underline-offset-4">
+          PDF Showroom (5 Berkas)
+        </a>
+        <a
+          href="/downloads/01_International_Study_Landscape_2028.pdf"
+          download="01_International_Study_Landscape_2028.pdf"
+          class="hover:text-[#1E3A5F] underline underline-offset-4"
+        >
+          Vol. 01 PDF
+        </a>
+        <a
+          href="/downloads/02_Optimal_Undergraduate_Pathway_2028.pdf"
+          download="02_Optimal_Undergraduate_Pathway_2028.pdf"
+          class="hover:text-[#16423C] underline underline-offset-4"
+        >
+          Vol. 02 PDF
+        </a>
+        <a routerLink="/evidence" class="hover:text-[#141413] underline underline-offset-4">
+          Audit &amp; Bibliografi
+        </a>
+      </div>
+    </div>
+  </footer>
+</div>

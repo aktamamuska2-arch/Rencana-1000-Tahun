@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<title>The Optimal Undergraduate Pathway 2028</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+@page {
+  size: A4;
+  margin: 18mm 16mm 18mm 16mm;
+  @top-left {
+    content: "VOLUME 02 · THE OPTIMAL UNDERGRADUATE PATHWAY 2028";
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 7.5pt;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #78716C;
+  }
+  @top-right {
+    content: "Edisi Riset · 20 Desember 2026";
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 7pt;
+    color: #78716C;
+  }
+  @bottom-left {
+    content: "International Undergraduate Study & Career Decision Handbook 2028";
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 7.2pt;
+    color: #78716C;
+  }
+  @bottom-right {
+    content: "Halaman " counter(page) " / " counter(pages);
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 7.5pt;
+    color: #141413;
+  }
+}
+
+@page :first {
+  margin: 0;
+  @top-left { content: none; }
+  @top-right { content: none; }
+  @bottom-left { content: none; }
+  @bottom-right { content: none; }
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  color: #141413;
+  background: #FFFFFF;
+  font-size: 9.2pt;
+  line-height: 1.55;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.cover {
+  width: 210mm;
+  height: 296mm;
+  overflow: hidden;
+  background: #F9F8F5;
+  padding: 24mm 20mm 20mm 20mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  page-break-after: always;
+}
+
+.cover-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #C9C1B2;
+  padding-bottom: 10px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 8pt;
+  color: #57534E;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.cover-title-block {
+  margin-top: 26mm;
+}
+
+.cover-kicker {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 8.5pt;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #16423C;
+  margin-bottom: 12px;
+}
+
+.cover-title {
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 36pt;
+  line-height: 1.06;
+  font-weight: 600;
+  color: #141413;
+  margin: 0 0 16px 0;
+}
+
+.cover-subtitle {
+  font-size: 13pt;
+  line-height: 1.45;
+  color: #44403C;
+  max-width: 145mm;
+  margin: 0;
+}
+
+.cover-rule {
+  width: 48mm;
+  height: 3px;
+  background: #16423C;
+  margin: 22px 0;
+}
+
+.cover-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  border-top: 1px solid #C9C1B2;
+  padding-top: 14px;
+}
+
+.cover-meta-label {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 7pt;
+  text-transform: uppercase;
+  color: #78716C;
+  letter-spacing: 0.06em;
+}
+
+.cover-meta-val {
+  font-size: 9pt;
+  font-weight: 600;
+  color: #141413;
+  margin-top: 3px;
+}
+
+.chapter {
+  page-break-before: always;
+}
+
+.chapter-compact {
+  page-break-inside: avoid;
+  margin-bottom: 18px;
+}
+
+.chapter-header {
+  border-bottom: 1.5px solid #141413;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+}
+
+.chapter-num {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 7.8pt;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #16423C;
+  margin-bottom: 3px;
+}
+
+h1, h2, h3 {
+  font-family: "Fraunces", Georgia, serif;
+  color: #141413;
+  margin-top: 0;
+}
+
+.chapter-title {
+  font-size: 19pt;
+  line-height: 1.15;
+  margin: 0 0 3px 0;
+}
+
+.chapter-deck {
+  font-size: 9.2pt;
+  color: #57534E;
+  margin: 0;
+}
+
+h3 {
+  font-size: 11pt;
+  margin: 10px 0 5px 0;
+  color: #16423C;
+}
+
+p {
+  margin: 0 0 6px 0;
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 8px 0;
+}
+
+.three-col {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+  margin: 8px 0;
+}
+
+.card {
+  border: 1px solid #E2DDD3;
+  background: #FBF9F5;
+  padding: 9px 11px;
+  border-radius: 4px;
+  page-break-inside: avoid;
+}
+
+.card-accent {
+  border: 1px solid #16423C;
+  background: #E8F1EF;
+  padding: 12px 14px;
+  border-radius: 4px;
+  page-break-inside: avoid;
+}
+
+.card-alert {
+  border: 1px solid #9A3412;
+  background: #FBF2EE;
+  padding: 11px 13px;
+  border-radius: 4px;
+  page-break-inside: avoid;
+}
+
+.card-title {
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 10.5pt;
+  font-weight: 600;
+  margin: 0 0 4px 0;
+  color: #141413;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0 12px 0;
+  font-size: 8pt;
+  page-break-inside: auto;
+}
+
+thead {
+  display: table-header-group;
+}
+
+tr {
+  page-break-inside: avoid;
+}
+
+th {
+  background: #F2EFE9;
+  color: #141413;
+  font-weight: 600;
+  text-align: left;
+  padding: 6px 7px;
+  border-top: 1.5px solid #141413;
+  border-bottom: 1px solid #C9C1B2;
+  font-size: 7.4pt;
+  vertical-align: bottom;
+}
+
+td {
+  padding: 5.5px 7px;
+  border-bottom: 1px solid #E2DDD3;
+  vertical-align: top;
+}
+
+.num {
+  font-family: "IBM Plex Mono", monospace;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.mono {
+  font-family: "IBM Plex Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.small { font-size: 7.6pt; color: #57534E; }
+.cite { font-family: "IBM Plex Mono", monospace; font-size: 7pt; color: #16423C; }
+
+.figure {
+  border: 1px solid #E2DDD3;
+  background: #FFFFFF;
+  padding: 10px 12px;
+  margin: 10px 0 12px 0;
+  page-break-inside: avoid;
+}
+
+.figure-caption {
+  font-family: "Fraunces", Georgia, serif;
+  font-style: italic;
+  font-size: 7.8pt;
+  color: #57534E;
+  margin-top: 6px;
+}
+
+.toc-item {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px dotted #C9C1B2;
+  padding: 6px 0;
+  font-size: 9.2pt;
+}
+
+.toc-num {
+  font-family: "IBM Plex Mono", monospace;
+  color: #16423C;
+  margin-right: 10px;
+  font-weight: 600;
+}
+
+ul {
+  margin: 4px 0 8px 0;
+  padding-left: 16px;
+}
+
+li {
+  margin-bottom: 3px;
+}
+
+.status-good { color: #16423C; font-weight: 600; }
+.status-warn { color: #9A3412; font-weight: 600; }
+</style>
+</head>
+<body>
+  <!-- COVER -->
+  <section class="cover" style="background:#F4F6F5;">
+    <div class="cover-top">
+      <span>Buku Panduan Keputusan &amp; Eksekusi Strategis</span>
+      <span>Vol. 02 / 02 · Intake 2028</span>
+    </div>
+    <div class="cover-title-block">
+      <div class="cover-kicker">Rekomendasi Berbasis Bukti · Desember 2026</div>
+      <h1 class="cover-title">The Optimal Undergraduate Pathway 2028</h1>
+      <p class="cover-subtitle">Seleksi Personal Universitas, Program Studi, Portofolio Beasiswa, Analisis Sensitivitas, dan Cetak Biru Eksekusi Menuju Karier Teknik Global.</p>
+      <div class="cover-rule"></div>
+      <div class="card-accent" style="max-width:148mm; background:#FFFFFF;">
+        <div class="cover-meta-label" style="color:#16423C;">Tesis Keputusan Utama (Bersyarat)</div>
+        <p style="font-size:10pt; margin:4px 0 0 0;"><strong>Jalur Utama:</strong> NUS — B.Eng. (Industrial &amp; Systems Engineering) + <em>Science &amp; Technology Undergraduate Scholarship</em>.<br/><strong>Jalur Sekunder (Nol Bond):</strong> Jepang — MEXT Undergraduate (Gakubu, IPA-A).<br/><strong>Ditolak Kendala Keras:</strong> KIT Jerman (wajib &gt;Rp 340 jt/thn tanpa beasiswa penuh S1).</p>
+      </div>
+    </div>
+    <div>
+      <div class="cover-meta-grid">
+        <div>
+          <div class="cover-meta-label">Kendala Keras</div>
+          <div class="cover-meta-val">Beasiswa Penuh · Gap ≤ Rp 20 jt/thn</div>
+        </div>
+        <div>
+          <div class="cover-meta-label">Metodologi</div>
+          <div class="cover-meta-val">8 Kriteria Berbobot + Uji 4 Skenario</div>
+        </div>
+        <div>
+          <div class="cover-meta-label">Tanggal Akses Bukti</div>
+          <div class="cover-meta-val">20 Desember 2026</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOC -->
+  <section class="chapter">
+    <div class="chapter-header">
+      <div class="chapter-num">Struktur Keputusan</div>
+      <h2 class="chapter-title">Daftar Isi &amp; Kerangka Pengambilan Keputusan</h2>
+      <p class="chapter-deck">Setiap rekomendasi diuji terhadap kendala finansial keras sebelum diranking oleh model berbobot.</p>
+    </div>
+    <div style="margin: 12px 0;">
+      <div class="toc-item"><span><span class="toc-num">01</span><strong>Profil Keputusan Pribadi</strong></span><span class="small">Kendala mutlak vs. preferensi yang dapat dinegosiasikan</span></div><div class="toc-item"><span><span class="toc-num">02</span><strong>Asesmen Kecocokan Akademik</strong></span><span class="small">Kesesuaian matematika, komputasi & audit transkrip sementara</span></div><div class="toc-item"><span><span class="toc-num">03</span><strong>Perbandingan 7 Program Universitas</strong></span><span class="small">NUS, NTU, KAIST, NCKU, Jepang MEXT, BME & KIT</span></div><div class="toc-item"><span><span class="toc-num">04</span><strong>Strategi Portofolio Beasiswa</strong></span><span class="small">Target utama, sekunder, kontinjensi & beasiswa tidak cocok</span></div><div class="toc-item"><span><span class="toc-num">05</span><strong>Kelayakan Finansial Akhir</strong></span><span class="small">Biaya 4 tahun, stres kurs +10% & status lolos kendala</span></div><div class="toc-item"><span><span class="toc-num">06</span><strong>Strategi Karier & Imigrasi</strong></span><span class="small">Peta jalur admisi → magang → izin kerja → karier</span></div><div class="toc-item"><span><span class="toc-num">07</span><strong>Matriks Keputusan Berbobot Akhir</strong></span><span class="small">Model 8 kriteria & analisis sensitivitas 4 skenario</span></div><div class="toc-item"><span><span class="toc-num">08</span><strong>Rekomendasi Strategis Akhir</strong></span><span class="small">Primary, Secondary & Contingency Pathway</span></div><div class="toc-item"><span><span class="toc-num">09</span><strong>Cetak Biru Eksekusi Pribadi</strong></span><span class="small">Prioritas segera, portofolio, esai, wawancara & visa</span></div><div class="toc-item"><span><span class="toc-num">10</span><strong>Kerangka Keputusan 7 Pertanyaan</strong></span><span class="small">Daftar uji final + Lampiran Audit Konflik & Bibliografi</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Filosofi Seleksi</div>
+      <p style="margin:0;">Universitas terbaik <em>bukan</em> institusi dengan peringkat dunia tertinggi, melainkan kombinasi negara–kampus–program–beasiswa yang secara simultan memberikan kompatibilitas akademik kuat, keberlanjutan finansial, aksesibilitas beasiswa realistis, eksposur industri nyata, dan jalur kerja pasca-lulus yang kredibel.</p>
+    </div>
+  </section>
+
+  <!-- CH 1 & CH 2 -->
+  <section class="chapter">
+    <div class="chapter-header">
+      <div class="chapter-num">Bab 01 &amp; Bab 02</div>
+      <h2 class="chapter-title">Profil Keputusan Pribadi &amp; Kecocokan Akademik</h2>
+      <p class="chapter-deck">Memisahkan syarat non-negosiasi dari preferensi fleksibel serta menilai kesiapan disiplin ISE vs. ME.</p>
+    </div>
+    <table>
+      <thead><tr><th style="width:28%">Dimensi Profil</th><th style="width:46%">Parameter Awal</th><th style="width:26%">Klasifikasi</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Kewarganegaraan &amp; Pendidikan</strong></td><td>WNI, lulusan SMA Indonesia, target masuk S1 tahun 2028</td><td>Terkonfirmasi (Tetap)</td></tr>
+        <tr><td><strong>Batasan Finansial</strong></td><td>Prioritas mutlak beasiswa penuh; cadangan darurat keluarga ±Rp 20 jt/thn (bukan dana rutin)</td><td><strong>Kendala Keras (Hard)</strong></td></tr>
+        <tr><td><strong>Tujuan Karier</strong></td><td>Bekerja profesional langsung di negara tujuan pasca-lulus (bukan jalur riset/akademisi)</td><td>Terkonfirmasi (Utama)</td></tr>
+        <tr><td><strong>Disiplin Akademik</strong></td><td>Utama: Teknik Industri / ISE; Alternatif: Teknik Mesin</td><td>Preferensi Terstruktur</td></tr>
+        <tr><td><strong>Bahasa Pengantar</strong></td><td>Bahasa Inggris paling efisien; target IELTS kompetitif <strong>7.5 (W/S 7.0)</strong></td><td>Dapat Dinegosiasikan</td></tr>
+        <tr><td><strong>Profil &amp; Riset Siswa</strong></td><td>Informatika <strong>&gt;95</strong> · Matematika &amp; Sains <strong>89–95</strong> · 3 portofolio riset mandiri (sumber <code>P02</code> &amp; <code>P03</code>); rapor legalisir &amp; IELTS belum diunggah</td><td><strong>Sebagian Terverifikasi</strong></td></tr>
+      </tbody>
+    </table>
+    <div class="card-accent" style="margin:6px 0 8px 0;">
+      <div class="card-title">Unique Value Proposition (UVP) &amp; 3 Portofolio Riset Siswa (Sumber P02 &amp; P03)</div>
+      <p style="font-size:7.6pt; margin:0 0 5px 0;">Computational Operations Research / Quantitative Systems Modeler — menggabungkan komputasi (Informatika &gt;95) dan matematika murni untuk optimasi sistem, pemrograman kombinatorial, &amp; simulasi Monte Carlo.</p>
+      <div class="three-col" style="margin:0; font-size:7.2pt;">
+        <div style="background:#FFFFFF; border:1px solid #E2DDD3; padding:6px 7px; border-radius:3px;"><strong>Eco-Paving Block Poliolefin (HDPE/PP)</strong><br><span style="color:#44403C;">Optimasi komposit termoplastik tanpa semen (cement-free binding), rasio densitas &amp; batas beban tutup botol PET vs. efisiensi logistik bahan baku manufaktur.</span></div><div style="background:#FFFFFF; border:1px solid #E2DDD3; padding:6px 7px; border-radius:3px;"><strong>Dinamika Live Commerce &amp; Lonjakan Permintaan</strong><br><span style="color:#44403C;">Pemodelan stokastik berbasis data pasar e-commerce Indonesia 2024 (Rp 487,01 T; tumbuh 7,33%): dampak social proof, kelangkaan, &amp; FOMO terhadap demand spikes dan bullwhip effect.</span></div><div style="background:#FFFFFF; border:1px solid #E2DDD3; padding:6px 7px; border-radius:3px;"><strong>Resiliensi Rantai Pasok Geopolitik (Studi Kasus NATO)</strong><br><span style="color:#44403C;">Pemodelan propagasi guncangan (shock propagation) pada jaringan logistik skala besar sebagai pembanding resiliensi rantai pasok global.</span></div>
+      </div>
+    </div>
+    <h3>Kecocokan Akademik: Mengapa ISE Diprioritaskan di Atas ME?</h3>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">Kekuatan Jalur ISE</div>
+        <p>Menggabungkan probabilitas, statistika, riset operasi, pemrograman (Python/SQL), dan sistem produksi. Sangat selaras dengan target kerja industri modern (supply chain, semikonduktor fab ops, logistik, analitik) yang menghargai pengambilan keputusan berbasis data dan tidak bergantung sepenuhnya pada laboratorium fisik berat.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">Peran Sah Teknik Mesin</div>
+        <p>Apabila jalur beasiswa penuh paling aman finansial tersedia di Teknik Mesin (terutama MEXT Jepang Gakubu atau spesialisasi Systems di NTU MAE), Teknik Mesin tetap menjadi opsi akademik sangat kuat — asalkan siswa bersedia memperkuat mekanika, termodinamika, fluida, dan CAD sejak awal.</p>
+      </div>
+    </div>
+    <p class="small"><strong>Persiapan Pra-Kuliah Wajib:</strong> Kalkulus diferensial-integral, aljabar linear dasar, probabilitas &amp; statistika deskriptif, dasar pemrograman Python, dan fisika mekanika. Area tersulit lazimnya adalah kecepatan pembuktian matematis semester 1–2 dan standar penulisan akademik Inggris.</p>
+  </section>
+
+  <!-- CH 3: 7-PROGRAM COMPARISON -->
+  <section class="chapter">
+    <div class="chapter-header">
+      <div class="chapter-num">Bab 03</div>
+      <h2 class="chapter-title">Perbandingan Spesifik Tujuh Program Universitas</h2>
+      <p class="chapter-deck">Detail gelar resmi, bahasa pengantar, syarat masuk SMA Indonesia, biaya, dan risiko utama.</p>
+    </div>
+    <table style="font-size:7.3pt;">
+      <thead>
+        <tr>
+          <th style="width:17%">Kampus &amp; Gelar Resmi</th>
+          <th style="width:11%">Bahasa</th>
+          <th style="width:18%">Syarat Utama SMA RI</th>
+          <th style="width:17%">Beasiswa Relevan</th>
+          <th style="width:18%">Keunggulan Industri &amp; Magang</th>
+          <th style="width:19%">Risiko Akademik / Finansial</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>NUS</strong><br>B.Eng. (Industrial &amp; Systems Eng.) <span class="cite">[C05]</span></td><td>Inggris</td><td>Ijazah SMA + IELTS 6.5 (R/W 6.5) / TOEFL 92. SAT opsional.</td><td>S&amp;T Undergrad / AUS (bond 3 thn)</td><td>EAB/Washington Accord, <em>Systems Design Project</em> &amp; IA di hub MNC SG.</td><td>Beasiswa sangat ketat; kenaikan EP S$6.000 (2027).</td></tr>
+        <tr><td><strong>NTU</strong><br>B.Eng. (Mechanical Eng. — Systems Spec.) <span class="cite">[C08]</span></td><td>Inggris</td><td>Ijazah SMA (≥85 kompetitif) + IELTS 6.5 (W/S 6.5) + Referee.</td><td>AUS / Nanyang Global (bond 3 thn)</td><td>MAE bereputasi tinggi, magang manufaktur &amp; otomasi.</td><td>Bukan ISE murni; celah dorm AUS ~Rp 32 jt/thn.</td></tr>
+        <tr><td><strong>KAIST</strong><br>B.S. Industrial &amp; Systems Eng. <span class="cite">[C14]</span></td><td>Inggris (mayoritas)</td><td>Rapor SMA, Inggris, SAT/IB/AP sangat membantu. Tahun 1 <em>undeclared</em>.</td><td>KAIST Intl (otomatis, IPK ≥2,7/4,3)</td><td>Koneksi Samsung, SK hynix, Hyundai, AI &amp; smart factory.</td><td>Tunjangan KRW 350k menyisakan celah hidup ~Rp 50 jt/thn.</td></tr>
+        <tr><td><strong>Jepang (MEXT)</strong><br>B.Eng. Mechanical / Systems (IPA-A) <span class="cite">[C11]</span></td><td>Jepang (1 thn prep)</td><td>Ujian tertulis Kedutaan (Mat, Fis/Kim, Eng, Jpn) + wawancara.</td><td>MEXT Gakubu (100% penuh, nol bond)</td><td>Ekosistem manufaktur, otomotif &amp; robotika kelas dunia.</td><td>Total 5 thn; mutlak butuh JLPT N2–N1 untuk kerja.</td></tr>
+        <tr><td><strong>NCKU</strong><br>B.S. Industrial &amp; Info. Mgmt. <span class="cite">[C16]</span></td><td>Mandarin (+ buku Ing.)</td><td>Rapor SMA + bukti kesiapan dwibahasa (TOCFL &amp; Inggris).</td><td>Taiwan MOE (NT$40k/sem + 15k/bln)</td><td>Dekat Tainan Science Park (TSMC, UMC, elektronik).</td><td>Celah tuition NT$11,7k/thn + beban bahasa Mandarin.</td></tr>
+        <tr><td><strong>BME Budapest</strong><br>B.Sc. Eng. Mgmt. / Mechanical <span class="cite">[C21]</span></td><td>Inggris</td><td>Ijazah SMA + IELTS 5.5 + ujian masuk Matematika/Fisika.</td><td>Stipendium Hungaricum (Kemdiktisaintek)</td><td>Pabrik EV/otomotif UE (Audi, Mercedes, CATL, Bosch).</td><td>Celah biaya hidup Budapest besar bila tanpa dorm.</td></tr>
+        <tr><td><strong>KIT Karlsruhe</strong><br>B.Sc. Wirtschaftsingenieurwesen <span class="cite">[C18]</span></td><td>Jerman C1</td><td>Wajib 1 thn Studienkolleg + FSP + TestDaF 4×4 / DSH-2.</td><td>Tidak ada penuh S1 (DAAD langka)</td><td>Jantung industri Jerman (Bosch, Siemens, Daimler).</td><td><strong>Gagal keras:</strong> €1.500/sem + Sperrkonto €11.904/thn.</td></tr>
+      </tbody>
+    </table>
+    <div class="card-alert">
+      <p class="card-title">Koreksi Kritis Program NTU</p>
+      <p style="margin:0;">Verifikasi langsung situs resmi NTU mengonfirmasi bahwa <strong>NTU tidak menawarkan S1 mandiri B.Eng. in Industrial &amp; Systems Engineering</strong>. Singkatan "IEM" di NTU merujuk pada <em>Information Engineering and Media</em> (di bawah EEE). Karena itu, pada matriks keputusan Volume 02, NTU dievaluasi secara akurat berdasarkan <strong>B.Eng. Mechanical Engineering (Systems Engineering Specialisation)</strong>.</p>
+    </div>
+  </section>
+
+  <!-- CH 4 & CH 5: SCHOLARSHIP PORTFOLIO & FINANCIAL -->
+  <section class="chapter">
+    <div class="chapter-header">
+      <div class="chapter-num">Bab 04 &amp; Bab 05</div>
+      <h2 class="chapter-title">Strategi Portofolio Beasiswa &amp; Kelayakan Finansial</h2>
+      <p class="chapter-deck">Pembagian risiko aplikasi berlapis dan uji ketahanan celah biaya terhadap depresiasi kurs +10%.</p>
+    </div>
+    <div class="three-col">
+      <div class="card-accent">
+        <div class="card-title">Tier 1 — Target Utama</div>
+        <p class="small" style="margin:0;"><strong>NUS S&amp;T Scholarship</strong> (terbaik akademik &amp; bahasa Inggris) &amp; <strong>MEXT Gakubu Jepang</strong> (teraman finansial &amp; nol ikatan kerja). Keduanya dijalankan paralel karena kalender seleksinya tidak saling menutup.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">Tier 2 — Sekunder Strategis</div>
+        <p class="small" style="margin:0;"><strong>NUS/NTU AUS</strong>, <strong>KAIST Intl Scholarship</strong>, dan <strong>Taiwan MOE (NCKU)</strong>. Digunakan untuk memperluas peluang, dengan catatan cadangan tambahan bila celah biaya melebihi Rp 20 jt/thn.</p>
+      </div>
+      <div class="card-alert">
+        <div class="card-title">Ditolak / Jaring Pengaman</div>
+        <p class="small" style="margin:0;"><strong>KIT Jerman</strong> ditolak untuk jenjang S1 (simpan untuk S2!). <strong>PTN Top Indonesia (UI/ITB/UGM)</strong> wajib menjadi jaring pengaman akhir apabila seluruh beasiswa penuh luar negeri gagal diraih.</p>
+      </div>
+    </div>
+    <h3>Uji Stres Finansial (Kurs Dasar vs. Depresiasi Rupiah +10%, Skenario Beasiswa Penuh)</h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:24%">Program</th>
+          <th class="num" style="width:15%">Celah / Thn<br>(Kurs Dasar)</th>
+          <th class="num" style="width:15%">Celah / Thn<br>(FX +10%)</th>
+          <th class="num" style="width:15%">Total 4 Thn<br>(Kurs Dasar)</th>
+          <th style="width:31%">Penilaian Kendala Keras (≤ Rp 20 jt/thn)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+            <td><strong>NUS</strong><br><span class="small">S&amp;T Undergraduate Scholarship</span></td>
+            <td class="num status-good">Rp 11,5 jt</td>
+            <td class="num status-good">Rp 12,6 jt</td>
+            <td class="num">Rp 46,0 jt</td>
+            <td class="small">Lulus bila meraih S&amp;T (celah operasional ~Rp 11,5 jt/thn, di bawah batas darurat Rp 20 jt).</td>
+          </tr><tr>
+            <td><strong>NTU</strong><br><span class="small">ASEAN Undergraduate Scholarship</span></td>
+            <td class="num status-warn">Rp 32,7 jt</td>
+            <td class="num status-warn">Rp 36,0 jt</td>
+            <td class="num">Rp 130,9 jt</td>
+            <td class="small">Ketat — selisih asrama S$1.200 + hidup/tiket menimbulkan celah ~Rp 32 jt/thn (sedikit di atas Rp 20 jt).</td>
+          </tr><tr>
+            <td><strong>Jepang (MEXT)</strong><br><span class="small">MEXT Undergraduate (Gakubu)</span></td>
+            <td class="num status-good">Rp 0,0 jt</td>
+            <td class="num status-good">Rp 0,0 jt</td>
+            <td class="num">Rp 0,0 jt</td>
+            <td class="small">Lulus kuat — tunjangan ¥117.000/bln melampaui rata-rata nasional JASSO ¥105.000/bln tanpa bond.</td>
+          </tr><tr>
+            <td><strong>KAIST</strong><br><span class="small">KAIST International Scholarship</span></td>
+            <td class="num status-warn">Rp 57,1 jt</td>
+            <td class="num status-warn">Rp 62,8 jt</td>
+            <td class="num">Rp 228,5 jt</td>
+            <td class="small">Gagal tipis kendala keras tanpa kerja lab/TA: celah riil ~Rp 50 jt/thn.</td>
+          </tr><tr>
+            <td><strong>NCKU</strong><br><span class="small">Taiwan MOE Scholarship</span></td>
+            <td class="num status-good">Rp 17,8 jt</td>
+            <td class="num status-good">Rp 19,6 jt</td>
+            <td class="num">Rp 71,3 jt</td>
+            <td class="small">Lulus tipis bila tinggal di dorm hemat (~Rp 17,8 jt/thn celah operasional, mepet batas Rp 20 jt).</td>
+          </tr><tr>
+            <td><strong>BME Budapest</strong><br><span class="small">Stipendium Hungaricum</span></td>
+            <td class="num status-warn">Rp 131,9 jt</td>
+            <td class="num status-warn">Rp 145,1 jt</td>
+            <td class="num">Rp 527,6 jt</td>
+            <td class="small">Gagal kendala keras bila tanpa asrama gratis (celah riil &gt;Rp 120 jt/thn; bahkan dengan dorm tetap ~Rp 70 jt/thn).</td>
+          </tr><tr>
+            <td><strong>KIT Karlsruhe</strong><br><span class="small">Tidak Ada Beasiswa Penuh S1</span></td>
+            <td class="num status-warn">Rp 347,5 jt</td>
+            <td class="num status-warn">Rp 382,2 jt</td>
+            <td class="num">Rp 1390,0 jt</td>
+            <td class="small">DITOLAK kendala keras: membutuhkan &gt;Rp 340 jt/thn termasuk Sperrkonto €11.904.</td>
+          </tr>
+      </tbody>
+    </table>
+    <p class="small">Sumber perhitungan: Model finansial <code>decision-model.ts</code>. Biaya bruto mencakup uang kuliah, makan/hidup, asrama hemat, asuransi, visa, dan tiket/misc. Tidak ada pendapatan kerja paruh waktu yang dihitung sebagai dana terjamin.</p>
+  </section>
+
+  <!-- CH 6 & CH 7: CAREER PIPELINE & WEIGHTED MATRIX -->
+  <section class="chapter">
+    <div class="chapter-header">
+      <div class="chapter-num">Bab 06 &amp; Bab 07</div>
+      <h2 class="chapter-title">Matriks Keputusan Berbobot &amp; Analisis Sensitivitas</h2>
+      <p class="chapter-deck">Pengujian transparan 8 kriteria berbobot terpisah dari gerbang kendala finansial keras.</p>
+    </div>
+    <div class="figure">
+      <div class="small" style="margin-bottom:4px;"><strong>Gambar 7.1</strong> — Peringkat Skor Total Berbobot (Baseline: 20% Beasiswa, 20% Finansial, 15% Kurikulum, 15% Kerja, 10% Imigrasi, 10% Industri, 5% Bahasa, 5% Aman)</div>
+      
+  <svg viewBox="0 0 700 240" width="100%" xmlns="http://www.w3.org/2000/svg">
+    <text x="0" y="13" font-family="IBM Plex Mono, monospace" font-size="7.5" fill="#57534E">Skor Total Berbobot (Skala 0–10, Baseline Seimbang)</text>
+    
+        <text x="0" y="36" font-family="IBM Plex Mono, monospace" font-size="7.5" font-weight="600" fill="#78716C">#1</text>
+        <text x="24" y="36" font-family="Plus Jakarta Sans, sans-serif" font-size="8" font-weight="600" fill="#141413">NUS</text>
+        <rect x="180" y="26" width="420" height="14" fill="#EFECE6" rx="2"/>
+        <rect x="180" y="26" width="356.16" height="14" fill="#16423C" rx="2"/>
+        <text x="608" y="36.5" font-family="IBM Plex Mono, monospace" font-size="8" font-weight="600" fill="#141413">8.48</text>
+        <text x="646" y="36" font-family="IBM Plex Mono, monospace" font-size="6.4" fill="#16423C">PASS</text>
+      
+        <text x="0" y="66" font-family="IBM Plex Mono, monospace" font-size="7.5" font-weight="600" fill="#78716C">#2</text>
+        <text x="24" y="66" font-family="Plus Jakarta Sans, sans-serif" font-size="8" font-weight="600" fill="#141413">NTU</text>
+        <rect x="180" y="56" width="420" height="14" fill="#EFECE6" rx="2"/>
+        <rect x="180" y="56" width="335.16" height="14" fill="#9A3412" rx="2"/>
+        <text x="608" y="66.5" font-family="IBM Plex Mono, monospace" font-size="8" font-weight="600" fill="#141413">7.98</text>
+        <text x="646" y="66" font-family="IBM Plex Mono, monospace" font-size="6.4" fill="#9A3412">FAIL CAP</text>
+      
+        <text x="0" y="96" font-family="IBM Plex Mono, monospace" font-size="7.5" font-weight="600" fill="#78716C">#3</text>
+        <text x="24" y="96" font-family="Plus Jakarta Sans, sans-serif" font-size="8" font-weight="600" fill="#141413">Jepang (MEXT)</text>
+        <rect x="180" y="86" width="420" height="14" fill="#EFECE6" rx="2"/>
+        <rect x="180" y="86" width="331.38" height="14" fill="#4A6B67" rx="2"/>
+        <text x="608" y="96.5" font-family="IBM Plex Mono, monospace" font-size="8" font-weight="600" fill="#141413">7.89</text>
+        <text x="646" y="96" font-family="IBM Plex Mono, monospace" font-size="6.4" fill="#16423C">PASS</text>
+      
+        <text x="0" y="126" font-family="IBM Plex Mono, monospace" font-size="7.5" font-weight="600" fill="#78716C">#4</text>
+        <text x="24" y="126" font-family="Plus Jakarta Sans, sans-serif" font-size="8" font-weight="600" fill="#141413">KAIST</text>
+        <rect x="180" y="116" width="420" height="14" fill="#EFECE6" rx="2"/>
+        <rect x="180" y="116" width="309.96" height="14" fill="#9A3412" rx="2"/>
+        <text x="608" y="126.5" font-family="IBM Plex Mono, monospace" font-size="8" font-weight="600" fill="#141413">7.38</text>
+        <text x="646" y="126" font-family="IBM Plex Mono, monospace" font-size="6.4" fill="#9A3412">FAIL CAP</text>
+      
+        <text x="0" y="156" font-family="IBM Plex Mono, monospace" font-size="7.5" font-weight="600" fill="#78716C">#5</text>
+        <text x="24" y="156" font-family="Plus Jakarta Sans, sans-serif" font-size="8" font-weight="600" fill="#141413">NCKU</text>
+        <rect x="180" y="146" width="420" height="14" fill="#EFECE6" rx="2"/>
+        <rect x="180" y="146" width="308.7" height="14" fill="#4A6B67" rx="2"/>
+        <text x="608" y="156.5" font-family="IBM Plex Mono, monospace" font-size="8" font-weight="600" fill="#141413">7.35</text>
+        <text x="646" y="156" font-family="IBM Plex Mono, monospace" font-size="6.4" fill="#16423C">PASS</text>
+      
+        <text x="0" y="186" font-family="IBM Plex Mono, monospace" font-size="7.5" font-weight="600" fill="#78716C">#6</text>
+        <text x="24" y="186" font-family="Plus Jakarta Sans, sans-serif" font-size="8" font-weight="600" fill="#141413">BME Budapest</text>
+        <rect x="180" y="176" width="420" height="14" fill="#EFECE6" rx="2"/>
+        <rect x="180" y="176" width="281.40000000000003" height="14" fill="#9A3412" rx="2"/>
+        <text x="608" y="186.5" font-family="IBM Plex Mono, monospace" font-size="8" font-weight="600" fill="#141413">6.70</text>
+        <text x="646" y="186" font-family="IBM Plex Mono, monospace" font-size="6.4" fill="#9A3412">FAIL CAP</text>
+      
+        <text x="0" y="216" font-family="IBM Plex Mono, monospace" font-size="7.5" font-weight="600" fill="#78716C">#7</text>
+        <text x="24" y="216" font-family="Plus Jakarta Sans, sans-serif" font-size="8" font-weight="600" fill="#141413">KIT Karlsruhe</text>
+        <rect x="180" y="206" width="420" height="14" fill="#EFECE6" rx="2"/>
+        <rect x="180" y="206" width="242.33999999999997" height="14" fill="#9A3412" rx="2"/>
+        <text x="608" y="216.5" font-family="IBM Plex Mono, monospace" font-size="8" font-weight="600" fill="#141413">5.77</text>
+        <text x="646" y="216" font-family="IBM Plex Mono, monospace" font-size="6.4" fill="#9A3412">FAIL CAP</text>
+      
+  </svg>
+    </div>
+    <table style="font-size:7.3pt;">
+      <thead>
+        <tr>
+          <th style="width:4%">#</th>
+          <th style="width:17%">Program</th>
+          <th class="num" style="width:6.5%">Kelayakan<br><span style="font-weight:400;">20%</span></th><th class="num" style="width:6.5%">Keberlanjutan<br><span style="font-weight:400;">20%</span></th><th class="num" style="width:6.5%">Kecocokan<br><span style="font-weight:400;">15%</span></th><th class="num" style="width:6.5%">Jalur<br><span style="font-weight:400;">15%</span></th><th class="num" style="width:6.5%">Imigrasi<br><span style="font-weight:400;">10%</span></th><th class="num" style="width:6.5%">Eksposur<br><span style="font-weight:400;">10%</span></th><th class="num" style="width:6.5%">Aksesibilitas<br><span style="font-weight:400;">5%</span></th><th class="num" style="width:6.5%">Keamanan<br><span style="font-weight:400;">5%</span></th>
+          <th class="num" style="width:8%">Skor</th>
+          <th style="width:10%">Kendala</th>
+          <th style="width:9%">Yakin</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+          <tr>
+            <td class="mono">1</td>
+            <td><strong>NUS</strong><br><span class="small">Singapura</span></td>
+            <td class="num">6.5</td><td class="num">8.8</td><td class="num">9.6</td><td class="num">9.0</td><td class="num">7.4</td><td class="num">9.4</td><td class="num">9.5</td><td class="num">9.5</td>
+            <td class="num"><strong>8.48</strong></td>
+            <td class="status-good">Lulus</td>
+            <td>Tinggi</td>
+          </tr>
+        
+          <tr>
+            <td class="mono">2</td>
+            <td><strong>NTU</strong><br><span class="small">Singapura</span></td>
+            <td class="num">6.5</td><td class="num">8.1</td><td class="num">7.9</td><td class="num">8.6</td><td class="num">7.4</td><td class="num">9.0</td><td class="num">9.5</td><td class="num">9.4</td>
+            <td class="num"><strong>7.98</strong></td>
+            <td class="status-warn">Gagal</td>
+            <td>Tinggi</td>
+          </tr>
+        
+          <tr>
+            <td class="mono">3</td>
+            <td><strong>Jepang (MEXT)</strong><br><span class="small">Jepang</span></td>
+            <td class="num">6.8</td><td class="num">9.8</td><td class="num">7.2</td><td class="num">8.0</td><td class="num">7.8</td><td class="num">8.2</td><td class="num">4.5</td><td class="num">9.2</td>
+            <td class="num"><strong>7.89</strong></td>
+            <td class="status-good">Lulus</td>
+            <td>Tinggi</td>
+          </tr>
+        
+          <tr>
+            <td class="mono">4</td>
+            <td><strong>KAIST</strong><br><span class="small">Korea Selatan</span></td>
+            <td class="num">6.2</td><td class="num">6.5</td><td class="num">9.2</td><td class="num">7.3</td><td class="num">7.5</td><td class="num">8.6</td><td class="num">6.2</td><td class="num">8.9</td>
+            <td class="num"><strong>7.38</strong></td>
+            <td class="status-warn">Gagal</td>
+            <td>Sedang</td>
+          </tr>
+        
+          <tr>
+            <td class="mono">5</td>
+            <td><strong>NCKU</strong><br><span class="small">Taiwan</span></td>
+            <td class="num">6.4</td><td class="num">6.8</td><td class="num">8.1</td><td class="num">7.5</td><td class="num">8.8</td><td class="num">8.1</td><td class="num">4.8</td><td class="num">8.8</td>
+            <td class="num"><strong>7.35</strong></td>
+            <td class="status-good">Lulus</td>
+            <td>Sedang</td>
+          </tr>
+        
+          <tr>
+            <td class="mono">6</td>
+            <td><strong>BME Budapest</strong><br><span class="small">Hungaria</span></td>
+            <td class="num">7.4</td><td class="num">5.0</td><td class="num">7.8</td><td class="num">6.2</td><td class="num">6.0</td><td class="num">7.1</td><td class="num">8.2</td><td class="num">7.9</td>
+            <td class="num"><strong>6.70</strong></td>
+            <td class="status-warn">Gagal</td>
+            <td>Sedang</td>
+          </tr>
+        
+          <tr>
+            <td class="mono">7</td>
+            <td><strong>KIT Karlsruhe</strong><br><span class="small">Jerman</span></td>
+            <td class="num">1.5</td><td class="num">2.2</td><td class="num">8.6</td><td class="num">8.6</td><td class="num">9.4</td><td class="num">9.0</td><td class="num">3.5</td><td class="num">8.7</td>
+            <td class="num"><strong>5.77</strong></td>
+            <td class="status-warn">Gagal</td>
+            <td>Tinggi</td>
+          </tr>
+        
+      </tbody>
+    </table>
+    <div class="figure">
+      <div class="small" style="margin-bottom:4px;"><strong>Gambar 7.2</strong> — Analisis Sensitivitas: Pergeseran Skor di Bawah Empat Prioritas Berbeda</div>
+      
+  <svg viewBox="0 0 700 205" width="100%" xmlns="http://www.w3.org/2000/svg">
+    
+      <line x1="65" y1="157" x2="620" y2="157" stroke="#EFECE6" stroke-width="0.9"/>
+      <text x="56" y="160" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="7" fill="#78716C">5.0</text>
+    
+      <line x1="65" y1="131" x2="620" y2="131" stroke="#EFECE6" stroke-width="0.9"/>
+      <text x="56" y="134" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="7" fill="#78716C">6.0</text>
+    
+      <line x1="65" y1="105" x2="620" y2="105" stroke="#EFECE6" stroke-width="0.9"/>
+      <text x="56" y="108" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="7" fill="#78716C">7.0</text>
+    
+      <line x1="65" y1="79" x2="620" y2="79" stroke="#EFECE6" stroke-width="0.9"/>
+      <text x="56" y="82" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="7" fill="#78716C">8.0</text>
+    
+      <line x1="65" y1="53" x2="620" y2="53" stroke="#EFECE6" stroke-width="0.9"/>
+      <text x="56" y="56" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="7" fill="#78716C">9.0</text>
+    
+    
+      <line x1="90" y1="30" x2="90" y2="176" stroke="#E2DDD3" stroke-dasharray="2,2"/>
+      <text x="90" y="192" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="8" font-weight="600" fill="#141413">Baseline</text>
+    
+      <line x1="255" y1="30" x2="255" y2="176" stroke="#E2DDD3" stroke-dasharray="2,2"/>
+      <text x="255" y="192" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="8" font-weight="600" fill="#141413">Funding-First</text>
+    
+      <line x1="420" y1="30" x2="420" y2="176" stroke="#E2DDD3" stroke-dasharray="2,2"/>
+      <text x="420" y="192" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="8" font-weight="600" fill="#141413">Career-First</text>
+    
+      <line x1="585" y1="30" x2="585" y2="176" stroke="#E2DDD3" stroke-dasharray="2,2"/>
+      <text x="585" y="192" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="8" font-weight="600" fill="#141413">Academic-Fit</text>
+    
+    
+        <path d="M90,66.52 L255,72.76 L420,64.69999999999997 L585,56.11999999999999" fill="none" stroke="#16423C" stroke-width="2"/>
+        <circle cx="90" cy="66.52" r="3.2" fill="#16423C"/><circle cx="255" cy="72.76" r="3.2" fill="#16423C"/><circle cx="420" cy="64.69999999999997" r="3.2" fill="#16423C"/><circle cx="585" cy="56.11999999999999" r="3.2" fill="#16423C"/>
+        <text x="628" y="59.11999999999999" font-family="Plus Jakarta Sans, sans-serif" font-size="7" font-weight="600" fill="#16423C">NUS ISE (8.9)</text>
+      
+        <path d="M90,79.52 L255,84.20000000000002 L420,76.4 L585,76.66" fill="none" stroke="#6B7280" stroke-width="2"/>
+        <circle cx="90" cy="79.52" r="3.2" fill="#6B7280"/><circle cx="255" cy="84.20000000000002" r="3.2" fill="#6B7280"/><circle cx="420" cy="76.4" r="3.2" fill="#6B7280"/><circle cx="585" cy="76.66" r="3.2" fill="#6B7280"/>
+        <text x="628" y="79.66" font-family="Plus Jakarta Sans, sans-serif" font-size="7" font-weight="600" fill="#6B7280">NTU ME (8.1)</text>
+      
+        <path d="M90,95.12 L255,104.48000000000002 L420,92 L585,80.55999999999999" fill="none" stroke="#8A6D3B" stroke-width="2"/>
+        <circle cx="90" cy="95.12" r="3.2" fill="#8A6D3B"/><circle cx="255" cy="104.48000000000002" r="3.2" fill="#8A6D3B"/><circle cx="420" cy="92" r="3.2" fill="#8A6D3B"/><circle cx="585" cy="80.55999999999999" r="3.2" fill="#8A6D3B"/>
+        <text x="628" y="92.66" font-family="Plus Jakarta Sans, sans-serif" font-size="7" font-weight="600" fill="#8A6D3B">KAIST ISE (7.9)</text>
+      
+        <path d="M90,81.86000000000001 L255,79.25999999999999 L420,81.86000000000001 L585,86.01999999999998" fill="none" stroke="#1E3A5F" stroke-width="2"/>
+        <circle cx="90" cy="81.86000000000001" r="3.2" fill="#1E3A5F"/><circle cx="255" cy="79.25999999999999" r="3.2" fill="#1E3A5F"/><circle cx="420" cy="81.86000000000001" r="3.2" fill="#1E3A5F"/><circle cx="585" cy="86.01999999999998" r="3.2" fill="#1E3A5F"/>
+        <text x="628" y="105.66" font-family="Plus Jakarta Sans, sans-serif" font-size="7" font-weight="600" fill="#1E3A5F">Jepang MEXT (7.7)</text>
+      
+        <path d="M90,136.98000000000002 L255,170 L420,107.34 L585,109.67999999999999" fill="none" stroke="#9A3412" stroke-width="2"/>
+        <circle cx="90" cy="136.98000000000002" r="3.2" fill="#9A3412"/><circle cx="255" cy="170" r="3.2" fill="#9A3412"/><circle cx="420" cy="107.34" r="3.2" fill="#9A3412"/><circle cx="585" cy="109.67999999999999" r="3.2" fill="#9A3412"/>
+        <text x="628" y="118.66" font-family="Plus Jakarta Sans, sans-serif" font-size="7" font-weight="600" fill="#9A3412">KIT Jerman (6.8)</text>
+      
+  </svg>
+      <div class="figure-caption">Temuan stabil: NUS ISE konsisten memimpin pada skenario Baseline (8.48), Career-First (8.55), dan Academic-Fit (8.88). Pada skenario Funding-First, selisih dengan Jepang MEXT menyempit tajam — mengonfirmasi bahwa MEXT adalah alternatif finansial paling kuat tanpa ikatan kerja.</div>
+    </div>
+  </section>
+
+  <!-- CH 8: RECOMMENDATIONS -->
+  <section class="chapter">
+    <div class="chapter-header">
+      <div class="chapter-num">Bab 08</div>
+      <h2 class="chapter-title">Rekomendasi Strategis Akhir</h2>
+      <p class="chapter-deck">Tiga jalur berlapis yang menjaga keseimbangan kualitas akademik, kelayakan finansial, dan prospek kerja langsung.</p>
+    </div>
+    <div class="card-accent" style="margin-bottom:12px;">
+      <div class="mono" style="font-size:7.5pt; color:#16423C; letter-spacing:0.08em;">PRIMARY PATHWAY · REKOMENDASI UTAMA BERSYARAT</div>
+      <h3 style="margin:3px 0 6px 0; font-size:15pt; color:#141413;">NUS — B.Eng. (Industrial &amp; Systems Engineering) + Science &amp; Technology Undergraduate Scholarship</h3>
+      <p><strong>Mengapa Unggul:</strong> Memadukan kurikulum ISE murni berakreditasi Washington Accord, bahasa Inggris 100%, paparan industri regional terbaik, median gaji lulusan baru tertinggi (S$5.000/bln), serta celah biaya tahunan terkelola (di bawah batas darurat Rp 20 jt/thn bila meraih S&amp;T Scholarship).</p>
+      <div class="two-col" style="margin:4px 0 0 0; font-size:7.8pt;">
+        <div><strong>Syarat Mutlak Penerimaan:</strong> Surat resmi beasiswa S&amp;T (atau AUS dengan peninjauan ulang selisih asrama), IELTS ≥6.5 (R/W ≥6.5), pemahaman kontrak bond MOE 3 tahun.</div>
+        <div><strong>Risiko Kunci &amp; Mitigasi:</strong> Kenaikan EP S$6.000 (Jan 2027) melampaui median gaji fresh grad. Wajib memaksimalkan magang MNC/tech &amp; keterampilan Python/SQL/OR untuk menembus kuartil atas gaji.</div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:12px;">
+      <div class="mono" style="font-size:7.5pt; color:#1E3A5F; letter-spacing:0.08em;">SECONDARY PATHWAY · TERBAIK BEBAS IKATAN KERJA</div>
+      <h3 style="margin:3px 0 6px 0; font-size:14pt; color:#141413;">Jepang — MEXT Undergraduate (Gakubu, IPA-A: Mechanical / Systems Engineering)</h3>
+      <p><strong>Mengapa Dipilih:</strong> Satu-satunya opsi dengan <strong>stabilitas finansial tertinggi</strong> (tunjangan ¥117.000/bln di atas rata-rata nasional JASSO ¥105.000/bln, bebas kuliah 100%, tiket PP penuh, <em>tanpa ikatan dinas</em>). Melindungi keluarga dari seluruh risiko inflasi sewa atau bond hukum.</p>
+      <p style="margin:0; font-size:7.8pt;"><strong>Tukar Guling:</strong> Total studi 5 tahun (+1 thn bahasa), disiplin lebih condong ke Teknik Mesin/Presisi daripada ISE murni, dan wajib mencapai kemahiran bahasa Jepang (JLPT N2–N1) untuk menembus rekrutmen <em>shinsotsu</em>.</p>
+    </div>
+    <div class="card" style="margin-bottom:12px;">
+      <div class="mono" style="font-size:7.5pt; color:#57534E; letter-spacing:0.08em;">CONTINGENCY PATHWAY · JARING PENGAMAN WAJIB</div>
+      <h3 style="margin:3px 0 6px 0; font-size:13pt; color:#141413;">NCKU (Taiwan MOE) / BME (SH) — atau PTN Top Indonesia (UI / ITB / UGM)</h3>
+      <p style="margin:0; font-size:8pt;">Apabila kedua jalur utama gagal, <strong>NCKU (Taiwan MOE)</strong> adalah opsi luar negeri dengan celah biaya terkecil (~Rp 18 jt/thn) dan izin kerja 1+1 tahun paling terbuka — namun menuntut kesiapan bahasa Mandarin. Jika dukungan dana di atas Rp 20 jt/thn tidak tersedia, <strong>melanjutkan S1 Teknik Industri/Mesin di PTN unggulan Indonesia</strong> lalu mengejar S2 beasiswa penuh di Jerman/Jepang/Singapura adalah strategi paling rasional dan bebas utang.</p>
+    </div>
+  </section>
+
+  <!-- CH 9 & CH 10 -->
+  <section class="chapter">
+    <div class="chapter-header">
+      <div class="chapter-num">Bab 09 &amp; Bab 10</div>
+      <h2 class="chapter-title">Cetak Biru Eksekusi &amp; Kerangka 7 Pertanyaan Akhir</h2>
+      <p class="chapter-deck">Langkah operasional menuju pendaftaran 2028 dan daftar uji mandatori sebelum menerima tawaran.</p>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">Prioritas Segera (0–6 Bulan ke Depan)</div>
+        <ul>
+          <li>Kunci konsistensi nilai rapor Matematika, Fisika, &amp; Bahasa Inggris.</li>
+          <li>Ambil tes diagnostik IELTS Academic (identifikasi kelemahan R/W/S).</li>
+          <li>Buat 1 proyek portofolio ISE nyata (mis. optimasi jadwal/antrean dengan Python + dokumentasi metrik dampak).</li>
+          <li>Mulai latihan soal tertulis MEXT (Matematika A/B &amp; Fisika).</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">Eksekusi Aplikasi (2027–2028)</div>
+        <ul>
+          <li>Ujian resmi IELTS mid-2027 (target overall ≥7.0, setiap band ≥6.5).</li>
+          <li>Siapkan <em>Referee Appraisal</em> dari guru inti &amp; draf esai kepemimpinan/dampak.</li>
+          <li>Daftarkan serentak: KAIST, Stipendium Hungaricum, NCKU/MOE, NUS, NTU, dan MEXT Gakubu (serta SNBP/SNBT sebagai pengaman).</li>
+          <li>Audit setiap <em>offer</em> terhadap celah kurs +10% sebelum menandatangani kontrak apa pun.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">Playbook Taktis NUS (ABA &amp; Wawancara · P02)</div>
+        <ul style="font-size:7.4pt;">
+          <li>5 esai singkat Aptitude-Based Admissions (ABA): wajib membingkai riset sebagai pemodelan matematis, variabel keputusan, &amp; system constraints — bukan aktivisme lingkungan deskriptif.</li><li>Centang opsi ASEAN Undergraduate Scholarship (AUS), Science &amp; Technology (S&amp;T), dan MOE Tuition Grant secara akurat pada portal admisi utama.</li><li>4 kategori panel wawancara: Visi Disiplin (ISE vs CS/ME), Validasi Metodologi Riset, Komitmen Ikatan Dinas MOE (3 thn S1), serta Adaptabilitas Budaya &amp; Resiliensi.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">Playbook Taktis NTU (2 Portal &amp; Referee · P03)</div>
+        <ul style="font-size:7.4pt;">
+          <li>Peringatan prosedural 2 portal: formulir admisi utama bersifat single-session (tanpa save &amp; return later); portal beasiswa dibuka terpisah memakai Application Number aktif.</li><li>Kawal ketat Referee Appraisal online yang dikirim otomatis ke email guru (cek folder spam &amp; konfirmasi selesai sebelum tenggat; catatan: klaim tenggat 15 Okt–15 Des di P03 wajib dicek ulang terhadap portal resmi).</li><li>Esai beasiswa 250–300 kata: kondensasikan 3 riset ke satu payung &quot;Complex Systems Modeling &amp; Stochastic Optimization&quot; + gunakan metode STAR saat wawancara.</li>
+        </ul>
+      </div>
+    </div>
+    <h3>Kerangka Keputusan Mandiri: 7 Pertanyaan Uji Akhir</h3>
+    <table>
+      <tbody>
+        <tr><td style="width:36%"><strong>1. Disiplin ilmu mana yang sebaiknya diprioritaskan?</strong></td><td style="width:64%">Prioritaskan Industrial &amp; Systems Engineering (ISE) apabila target utamanya adalah karier analitik operasi, rantai pasok, optimasi, dan manufaktur presisi di hub regional. Jadikan Mechanical Engineering (dengan spesialisasi Systems/Otomasi) sebagai opsi kedua yang sah — terutama bila mengejar beasiswa MEXT Jepang.</td></tr><tr><td style="width:36%"><strong>2. Universitas mana yang menawarkan kecocokan akademik terkuat?</strong></td><td style="width:64%">NUS (B.Eng. Industrial &amp; Systems Engineering) memimpin secara struktural: kurikulum ISE murni 160 Units, terakreditasi EAB/Washington Accord, menggabungkan OR, statistika, Python, simulasi, dan Systems Design Project nyata bersama industri.</td></tr><tr><td style="width:36%"><strong>3. Negara tujuan mana yang memiliki jalur karier &amp; imigrasi terbaik?</strong></td><td style="width:64%">Secara imigrasi murni, Jerman unggul (18 bln + EU Blue Card -&gt; PR 21 bln), diikuti Taiwan (1+1 thn open work). Namun jika digabung dengan bahasa Inggris dan gaji lulusan baru, Singapura tetap paling kompetitif — dengan catatan serius atas kenaikan EP S$6.000 pada 2027.</td></tr><tr><td style="width:36%"><strong>4. Beasiswa mana yang benar-benar layak secara finansial?</strong></td><td style="width:64%">Hanya dua skema yang secara realistis mendekati nol utang di bawah cadangan darurat Rp 20 jt/thn: (1) MEXT Undergraduate (Gakubu) karena tunjangan ¥117.000/bln melampaui rata-rata nasional &amp; tanpa bond, dan (2) NUS S&amp;T Undergraduate Scholarship (bila berhasil diperoleh).</td></tr><tr><td style="width:36%"><strong>5. Apa yang wajib dituntaskan sebelum mendaftar?</strong></td><td style="width:64%">Rapor SMA konsisten unggul (Matematika, Fisika, Inggris), skor IELTS resmi (target ≥7.0 dengan tiap sub-skor ≥6.5), 1–2 proyek portofolio terukur berbasis data/optimasi, dan keputusan eksplisit kesiapan bahasa Jepang (bila maju ke MEXT) atau Mandarin (bila maju ke NCKU).</td></tr><tr><td style="width:36%"><strong>6. Risiko apa saja yang bisa menggagalkan jalur utama?</strong></td><td style="width:64%">Diterima kuliah tanpa beasiswa (gagal kendala finansial), gagal sub-skor IELTS Reading/Writing 6.5, tidak mendapat tawaran gaji di atas ambang EP Singapura pasca-lulus, atau penurunan IPK di bawah 3.5/5.0 saat studi.</td></tr><tr><td style="width:36%"><strong>7. Syarat mutlak apa sebelum menerima tawaran akhir (offer)?</strong></td><td style="width:64%">Pastikan ada surat resmi beasiswa tertulis (bukan sekadar LoA), hitung ulang celah biaya tahunan dengan kurs konservatif (+10%) agar tidak melewati Rp 20 jt/thn, pahami isi hukum ikatan kerja (jika ada), dan bandingkan dengan penawaran PTN terbaik di Indonesia.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- APPENDIX: CONFLICT & UNCERTAINTY REGISTER -->
+  <section class="chapter">
+    <div class="chapter-header">
+      <div class="chapter-num">Lampiran A &amp; B</div>
+      <h2 class="chapter-title">Register Audit Konflik, Ketidakpastian &amp; Referensi</h2>
+      <p class="chapter-deck">Koreksi atas asumsi awal, keterbatasan dokumen, dan poin yang menunggu publikasi resmi siklus 2028.</p>
+    </div>
+    <table style="font-size:7.2pt;">
+      <thead><tr><th style="width:5%">ID</th><th style="width:22%">Topik</th><th style="width:23%">Asumsi Awal</th><th style="width:35%">Temuan Terverifikasi</th><th style="width:15%">Status</th></tr></thead>
+      <tbody>
+        <tr><td class="mono"><strong>A1</strong></td><td><strong>Tiga dokumen awal (umum.pdf, NUS.pdf, NTU.pdf)</strong><br><span class="cite">[P01]</span></td><td>Disebut sebagai bahan riset awal siswa dalam berkas rencana proyek.</td><td>TERLAMPIR &amp; DIAUDIT PENUH (20 Des 2026): ketiga berkas kini tersimpan sebagai sumber P01 (umum.pdf, 19 hlm), P02 (NUS.pdf, 7 hlm), dan P03 (NTU.pdf, 9 hlm). Seluruh poin strategis dan profil siswa telah disinkronkan serta diaudit silang terhadap 22 sumber resmi Tier 1 &amp; 2.</td><td class="status-good">Terverifikasi</td></tr><tr><td class="mono"><strong>A2</strong></td><td><strong>Program Industrial &amp; Systems Engineering (ISE) di NTU</strong><br><span class="cite">[C08]</span></td><td>NTU.pdf (P03) menargetkan &quot;NTU Industrial &amp; Systems Engineering&quot; dan umum.pdf (P01) mencantumkan &quot;B.Eng in Maritime Studies / IE Track&quot;.</td><td>KOREKSI PENTING: NTU TIDAK memiliki program S1 mandiri BEng (Industrial &amp; Systems Engineering). Kode &quot;IEM&quot; adalah Information Engineering and Media (EEE), dan Maritime Studies bukan gelar BEng IE. Jalur rekayasa terdekat di NTU adalah BEng Mechanical Engineering (MAE) dengan spesialisasi Systems Engineering.</td><td class="status-warn">Dikoreksi</td></tr><tr><td class="mono"><strong>A3</strong></td><td><strong>Biaya kuliah ASEAN &amp; non-subsidi NUS/NTU (2026 Cohort)</strong><br><span class="cite">[C03]</span></td><td>umum.pdf (P01) menulis tarif penuh non-subsidi S$39.250 (NUS) / S$38.800 (NTU) &amp; grant S$18.050 / S$17.900.</td><td>Tarif dengan MOE Tuition Grant di P01 sudah dekat dengan realitas 2026 (S$18.050/thn di KEDUA kampus; NTU 2025: S$17.950). Namun tarif penuh non-grant kini telah naik menjadi ~S$40.600+/thn.</td><td class="status-warn">Dikoreksi</td></tr><tr><td class="mono"><strong>A4</strong></td><td><strong>MOE Tuition Grant vs. jaminan pekerjaan otomatis &amp; durasi bond</strong><br><span class="cite">[C09]</span></td><td>umum.pdf (P01) mengklaim MOE Bond &quot;menjamin penempatan kerja otomatis&quot; (skor 10.0), dan NUS.pdf (P02) menyebut bond &quot;3 hingga 6 tahun&quot;.</td><td>KOREKSI KRITIS: Bond S1 teknik adalah 3 tahun (bukan 6 tahun; 6 tahun umumnya kedokteran/gigi), dan merupakan kewajiban hukum bekerja di perusahaan terdaftar SG — BUKAN jaminan pekerjaan. Lulusan tetap wajib memenuhi syarat EP (S$5.600 pada 2026 → NAIK ke S$6.000 mulai 1 Jan 2027) + COMPASS 40 poin, sedangkan median gaji NUS ISE S$5.000 dan NTU ME S$4.500.</td><td class="status-warn">Dikoreksi</td></tr><tr><td class="mono"><strong>A5</strong></td><td><strong>Jerman &quot;kuliah gratis&quot; &amp; Carl Benz School (KIT)</strong><br><span class="cite">[C18]</span></td><td>umum.pdf (P01) menyebut Carl Benz School berbahasa Inggris (€18.402–23.560/thn) dan menyarankan Blocked Account €11.904 ditutup melalui kerja paruh waktu.</td><td>GAGAL KENDALA KERAS: €11.904 wajib disetor di muka untuk pengajuan visa awal (tidak dapat mengandalkan kerja paruh waktu), dan biaya kuliah Carl Benz School maupun Baden-Württemberg (€1.500/sem) jauh melampaui batas darurat Rp 20 jt/thn tanpa beasiswa penuh DAAD S1.</td><td class="status-warn">Dikoreksi</td></tr><tr><td class="mono"><strong>A6</strong></td><td><strong>Klaim &quot;Zero Out-of-Pocket&quot; Hungaria, KAIST &amp; Taiwan MOE</strong><br><span class="cite">[C20]</span></td><td>umum.pdf (P01) memberi skor 9.5/10 untuk biaya Hungaria/KAIST dan menyebut NCKU NT$110.000/thn ditutup penuh MOE.</td><td>KOREKSI BIAYA RIIL: Stipendium Hungaricum hanya memberi HUF 43.700/bln (~€110) vs biaya hidup hemat Budapest €500–700/bln; KAIST hanya memberi KRW 350.000/bln (~Rp 4,8 jt); dan Taiwan MOE membatasi subsidi kuliah NT$40.000/sem (NT$80.000/thn) sehingga menyisakan selisih pada tagihan NCKU (~NT$91.702/thn).</td><td class="status-warn">Dikoreksi</td></tr><tr><td class="mono"><strong>A7</strong></td><td><strong>Tenggat waktu 2028 &amp; saran pinjaman studi (Risk B Loan)</strong><br><span class="cite">[C04]</span></td><td>NTU.pdf (P03) mencantumkan batas 15 Okt–15 Des, dan umum.pdf (P01) menyarankan Tuition Fee Loan + kerja paruh waktu bila gagal beasiswa SG.</td><td>Tenggat resmi 2028 belum diterbitkan (pola NUS/NTU jalur internasional umumnya tutup sekitar Maret — wajib verifikasi saat portal dibuka). Selain itu, rekomendasi Tuition Fee Loan di P01 DITOLAK karena melanggar kendala keras keluarga bebas utang dan prinsip tidak mengandalkan kerja paruh waktu terjamin.</td><td class="status-good">Menunggu 2028</td></tr><tr><td class="mono"><strong>A8</strong></td><td><strong>Profil akademik &amp; portofolio riset pribadi siswa</strong><br><span class="cite">[P02]</span></td><td>Kini diperoleh dari NUS.pdf (P02) &amp; NTU.pdf (P03): Informatika &gt;95, Mat/Sains 89–95, dan 3 riset mandiri.</td><td>SEBAGIAN TERVERIFIKASI: data profil dan 3 portofolio riset (Eco-paving HDPE/PP, Live Commerce Rp 487,01 T, Rantai Pasok NATO) telah dimasukkan ke Volume 02. Namun bukti rapor legalisir resmi dan sertifikat IELTS belum diunggah.</td><td class="status-good">Menunggu 2028</td></tr><tr><td class="mono"><strong>A9</strong></td><td><strong>Konflik yuridis BIM &amp; Beasiswa Garuda S1 terhadap tujuan kerja luar negeri</strong><br><span class="cite">[P01]</span></td><td>Diangkat dalam umum.pdf (P01) sebagai perbandingan dengan beasiswa negara tujuan.</td><td>KONFLIK YURIDIS: Beasiswa Indonesia Maju (BIM) dan Beasiswa Garuda S1 mewajibkan penerimanya kembali ke Indonesia pasca-lulus. Mengambil kerja penuh waktu di luar negeri melanggar kontrak dan berisiko sanksi pengembalian dana.</td><td class="status-warn">Konflik Yuridis</td></tr>
+      </tbody>
+    </table>
+    <h3>Sumber Utama Terpilih &amp; Dokumen Awal Siswa (P01–P03)</h3>
+    <table style="font-size:6.6pt;">
+      <thead><tr><th style="width:6%">ID</th><th style="width:26%">Institusi</th><th style="width:30%">Judul</th><th style="width:38%">URL / Berkas Lokal</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">P01</td><td>Dokumen Riset Awal Siswa (umum.pdf · 19 hlm)</td><td>Analisis Strategis Migrasi Studi S1 Teknik Mesin dan Teknik Industri 2028</td><td class="mono" style="word-break:break-all;">/assets/aistudio/umum_a98346a8.pdf</td></tr><tr><td class="mono">P02</td><td>Dokumen Riset Awal Siswa (NUS.pdf · 7 hlm)</td><td>Cetak Biru Strategis Pendaftaran Mandiri NUS Industrial &amp; Systems Engineering</td><td class="mono" style="word-break:break-all;">/assets/aistudio/NUS_4aab02fc.pdf</td></tr><tr><td class="mono">P03</td><td>Dokumen Riset Awal Siswa (NTU.pdf · 9 hlm)</td><td>Strategi Taktis Pembedaan Akademik &amp; Eksekusi Pendaftaran Beasiswa Penuh NTU</td><td class="mono" style="word-break:break-all;">/assets/aistudio/NTU_08975a99.pdf</td></tr><tr><td class="mono">C01</td><td>National University of Singapore (NUS)</td><td>Science &amp; Technology Undergraduate Scholarship</td><td class="mono" style="word-break:break-all;">https://www.nus.edu.sg/oam/scholarships/freshmen-sprs/science-technology-undergraduate-scholarship</td></tr><tr><td class="mono">C02</td><td>National University of Singapore (NUS)</td><td>ASEAN Undergraduate Scholarship</td><td class="mono" style="word-break:break-all;">https://www.nus.edu.sg/oam/scholarships/freshmen-sprs/asean-undergraduate-scholarship</td></tr><tr><td class="mono">C03</td><td>NUS Office of the University Registrar</td><td>Undergraduate Tuition Fees — Cohort 2025/2026</td><td class="mono" style="word-break:break-all;">https://www.nus.edu.sg/registrar/administrative-policies-procedures/undergraduate/undergraduate-fees</td></tr><tr><td class="mono">C04</td><td>NUS Office of Admissions</td><td>Indonesia (Ijazah SMA) Admissions &amp; English Requirements</td><td class="mono" style="word-break:break-all;">https://www.nus.edu.sg/oam/apply-to-nus/international-qualifications/admissions-requirements</td></tr><tr><td class="mono">C05</td><td>NUS Dept. of Industrial Systems Engineering &amp; Management</td><td>BEng (Industrial &amp; Systems Engineering) Curriculum &amp; Accreditation</td><td class="mono" style="word-break:break-all;">https://cde.nus.edu.sg/isem/undergraduate/curriculum-structure/</td></tr><tr><td class="mono">C06</td><td>Nanyang Technological University (NTU)</td><td>Tuition Fees for Academic Year 2026–2027 (Lab-Based Engineering)</td><td class="mono" style="word-break:break-all;">https://www.ntu.edu.sg/admissions/undergraduate/financial-matters/tuition-fees</td></tr><tr><td class="mono">C07</td><td>Nanyang Technological University (NTU)</td><td>ASEAN Undergraduate Scholarship &amp; Nanyang Global Scholarship</td><td class="mono" style="word-break:break-all;">https://www.ntu.edu.sg/admissions/undergraduate/scholarships</td></tr><tr><td class="mono">C08</td><td>NTU School of Mechanical and Aerospace Engineering</td><td>BEng (Mechanical Engineering) — Systems Engineering Specialisation</td><td class="mono" style="word-break:break-all;">https://www.ntu.edu.sg/mae/admissions/current-students/undergraduate/mechanical-engineering</td></tr><tr><td class="mono">C09</td><td>Ministry of Manpower (MOM) &amp; ICA Singapore</td><td>Employment Pass Qualifying Salary, COMPASS &amp; Fresh Graduate LTVP</td><td class="mono" style="word-break:break-all;">https://www.mom.gov.sg/passes-and-permits/employment-pass/eligibility</td></tr><tr><td class="mono">C10</td><td>MOE Singapore (Joint Autonomous Universities GES)</td><td>Graduate Employment Survey — NUS ISE &amp; NTU ME Salary Benchmarks</td><td class="mono" style="word-break:break-all;">https://www.moe.gov.sg/post-secondary/overview/autonomous-universities/ges</td></tr><tr><td class="mono">C11</td><td>Kedutaan Besar Jepang di Indonesia / Study in Japan (MEXT)</td><td>Beasiswa MEXT Undergraduate (Gakubu) Guidelines</td><td class="mono" style="word-break:break-all;">https://www.id.emb-japan.go.jp/itpr_id/sch_gakubu.html</td></tr>
+      </tbody>
+    </table>
+    <p class="small">Seluruh 25 daftar pustaka lengkap (22 portal resmi + 3 dokumen awal siswa) tersedia pada Lampiran Volume 01 serta di menu <em>Evidence &amp; Audit</em> pada aplikasi interaktif.</p>
+  </section>
+</body>
+</html>
